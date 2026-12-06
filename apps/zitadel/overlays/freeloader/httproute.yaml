@@ -11,7 +11,7 @@ spec:
       namespace: envoy-gateway-system
       sectionName: https
   hostnames:
-    - auth.cloud.blacksd.tech
+    - auth.cloud.blacksd.dev
   rules:
     - matches:
         - path:
@@ -51,7 +51,7 @@ spec:
       namespace: envoy-gateway-system
       sectionName: https
   hostnames:
-    - auth.cloud.blacksd.tech
+    - auth.cloud.blacksd.dev
   rules:
     - matches:
         - path:
@@ -73,7 +73,7 @@ spec:
       namespace: envoy-gateway-system
       sectionName: https
   hostnames:
-    - auth.cloud.blacksd.tech
+    - auth.cloud.blacksd.dev
   rules:
     - matches:
         - path:

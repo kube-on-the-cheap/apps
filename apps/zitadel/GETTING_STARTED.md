@@ -11,17 +11,17 @@ Zitadel creates machine users during setup but no human admin with a password. Y
 PAT=$(kubectl get secret iam-admin-pat -n zitadel -o jsonpath='{.data.pat}' | base64 -d)
 
 # Create human user and grant IAM_OWNER
-USER_ID=$(curl -s -X POST "https://auth.cloud.blacksd.tech/v2/users/human" \
+USER_ID=$(curl -s -X POST "https://auth.cloud.blacksd.dev/v2/users/human" \
   -H "Authorization: Bearer $PAT" \
   -H "Content-Type: application/json" \
   -d '{
     "username": "admin",
     "profile": {"givenName": "Admin", "familyName": "User"},
-    "email": {"email": "admin@cloud.blacksd.tech", "isVerified": true},
+    "email": {"email": "admin@cloud.blacksd.dev", "isVerified": true},
     "password": {"password": "CHANGE_ME_SecurePass123!", "changeRequired": true}
   }' | jq -r '.userId')
 
-curl -X POST "https://auth.cloud.blacksd.tech/admin/v1/members" \
+curl -X POST "https://auth.cloud.blacksd.dev/admin/v1/members" \
   -H "Authorization: Bearer $PAT" \
   -H "Content-Type: application/json" \
   -d "{\"userId\": \"$USER_ID\", \"roles\": [\"IAM_OWNER\"]}"
@@ -33,11 +33,11 @@ curl -X POST "https://auth.cloud.blacksd.tech/admin/v1/members" \
 PAT=$(kubectl get secret iam-admin-pat -n zitadel -o jsonpath='{.data.pat}' | base64 -d)
 
 # Find the zitadel-admin user ID
-USER_ID=$(curl -s "https://auth.cloud.blacksd.tech/v2/users?query.userNameQuery.userName=zitadel-admin" \
+USER_ID=$(curl -s "https://auth.cloud.blacksd.dev/v2/users?query.userNameQuery.userName=zitadel-admin" \
   -H "Authorization: Bearer $PAT" | jq -r '.result[0].userId')
 
 # Set password
-curl -X POST "https://auth.cloud.blacksd.tech/v2/users/$USER_ID/password" \
+curl -X POST "https://auth.cloud.blacksd.dev/v2/users/$USER_ID/password" \
   -H "Authorization: Bearer $PAT" \
   -H "Content-Type: application/json" \
   -d '{"newPassword": {"password": "CHANGE_ME_SecurePass123!", "changeRequired": true}}'
@@ -45,7 +45,7 @@ curl -X POST "https://auth.cloud.blacksd.tech/v2/users/$USER_ID/password" \
 
 ## Login
 
-Access the console at: https://auth.cloud.blacksd.tech/ui/console/
+Access the console at: https://auth.cloud.blacksd.dev/ui/console/
 
 ## Password Recovery
 
@@ -55,11 +55,11 @@ If you lose access to your admin account:
 PAT=$(kubectl get secret iam-admin-pat -n zitadel -o jsonpath='{.data.pat}' | base64 -d)
 
 # Find user ID by username
-USER_ID=$(curl -s "https://auth.cloud.blacksd.tech/v2/users?queries.userNameQuery.userName=admin" \
+USER_ID=$(curl -s "https://auth.cloud.blacksd.dev/v2/users?queries.userNameQuery.userName=admin" \
   -H "Authorization: Bearer $PAT" | jq -r '.result[0].userId')
 
 # Reset password
-curl -X POST "https://auth.cloud.blacksd.tech/v2/users/$USER_ID/password" \
+curl -X POST "https://auth.cloud.blacksd.dev/v2/users/$USER_ID/password" \
   -H "Authorization: Bearer $PAT" \
   -H "Content-Type: application/json" \
   -d '{"newPassword": {"password": "NEW_PASSWORD_HERE", "changeRequired": true}}'

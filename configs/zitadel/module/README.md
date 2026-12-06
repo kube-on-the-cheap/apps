@@ -1,7 +1,7 @@
 # zitadel
 
 Terraform module for managing the self-hosted Zitadel instance at
-`auth.cloud.blacksd.tech`.
+`auth.cloud.blacksd.dev`.
 
 ## What this manages
 
@@ -12,16 +12,22 @@ land here in follow-up specs and reference `local.org_id`.
 
 ## One-time bootstrap
 
-1. Log into the Zitadel Console at `https://auth.cloud.blacksd.tech`.
+> The instance was redeployed from scratch on 2026-12 (the previous database
+> and its Barman backups are gone). The remote state at
+> `blacksd/zitadel/terraform.tfstate` and `zitadel-key.sops.json` still
+> describe the old instance: move that state object aside in GCS and replace
+> the key (steps below) before the first `terragrunt apply`.
+
+1. Log into the Zitadel Console at `https://auth.cloud.blacksd.dev`.
 2. Create a Service User in the default organization with
    **Access Token Type = JWT**.
 3. Grant the Service User `IAM_OWNER` at the org level.
 4. Generate a JSON key for the Service User — the Console downloads
    it once.
 5. Move the downloaded file to
-   `configs/blacksd/zitadel/zitadel-key.sops.json`, then encrypt:
+   `configs/zitadel/freeloader/zitadel-key.sops.json`, then encrypt:
    ```bash
-   cd configs/blacksd/zitadel
+   cd configs/zitadel/freeloader
    sops --encrypt --in-place zitadel-key.sops.json
    ```
 6. Verify round-trip:
@@ -37,7 +43,7 @@ automatically.
 
 ```bash
 devbox shell
-cd configs/blacksd/zitadel
+cd configs/zitadel/freeloader
 terragrunt init    # first run only
 terragrunt plan
 terragrunt apply
@@ -46,7 +52,7 @@ terragrunt apply
 ## Adding a new OIDC client
 
 New per-client resources land as sibling `.tf` files inside
-`modules/zitadel/` (e.g., `modules/zitadel/grimmory.tf`) in their own
+`configs/zitadel/module/` (e.g., `configs/zitadel/module/grimmory.tf`) in their own
 follow-up specs. Reference `local.org_id` for the org context.
 
 <!-- BEGIN_TF_DOCS -->
@@ -98,7 +104,7 @@ No modules.
 | <a name="input_kids"></a> [kids](#input\_kids) | Usernames who get the 'kids' role on the Homelab project. Each must be a key in `users`. Provided by Terragrunt via SOPS decrypt of users.sops.yaml (`groups.kids`). | `list(string)` | `[]` | no |
 | <a name="input_users"></a> [users](#input\_users) | Map of Zitadel human users keyed by username. Provided by Terragrunt via SOPS decrypt of users.sops.yaml. | <pre>map(object({<br/>    first_name         = string<br/>    last_name          = string<br/>    email              = string<br/>    display_name       = optional(string)<br/>    nick_name          = optional(string)<br/>    preferred_language = optional(string)<br/>  }))</pre> | n/a | yes |
 | <a name="input_users_group"></a> [users\_group](#input\_users\_group) | Usernames who get the 'users' role on the Homelab project. Each must be a key in `users`. Provided by Terragrunt via SOPS decrypt of users.sops.yaml (`groups.users`). | `list(string)` | `[]` | no |
-| <a name="input_zitadel_domain"></a> [zitadel\_domain](#input\_zitadel\_domain) | Hostname of the self-hosted Zitadel instance. | `string` | `"auth.cloud.blacksd.tech"` | no |
+| <a name="input_zitadel_domain"></a> [zitadel\_domain](#input\_zitadel\_domain) | Hostname of the self-hosted Zitadel instance. | `string` | `"auth.cloud.blacksd.dev"` | no |
 | <a name="input_zitadel_jwt_profile_json"></a> [zitadel\_jwt\_profile\_json](#input\_zitadel\_jwt\_profile\_json) | Service-account JSON key (whole document, inline) for the Terraform machine user. Provided by Terragrunt via SOPS decrypt of zitadel-key.sops.json. | `string` | n/a | yes |
 
 ## Outputs

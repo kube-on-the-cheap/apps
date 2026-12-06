@@ -22,7 +22,7 @@ locals {
 }
 
 inputs = {
-  zitadel_domain           = "auth.cloud.blacksd.tech"
+  zitadel_domain           = "auth.cloud.blacksd.dev"
   zitadel_jwt_profile_json = sops_decrypt_file("./zitadel-key.sops.json")
   google_client_id         = local.google_oauth.client_id
   google_client_secret     = local.google_oauth.client_secret

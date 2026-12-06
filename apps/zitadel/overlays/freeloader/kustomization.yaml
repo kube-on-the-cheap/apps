@@ -6,6 +6,7 @@ resources:
   - backup.cnpg.yaml
   - objectstore.barman.yaml
   - masterkey.externalsecret.yaml
+  - session-cookie.externalsecret.yaml
   - s3-credentials-pgzitadel-sync.yaml
   - email-credentials.externalsecret.yaml
   - httproute.yaml

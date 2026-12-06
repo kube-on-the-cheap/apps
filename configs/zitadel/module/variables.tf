@@ -1,7 +1,7 @@
 variable "zitadel_domain" {
   description = "Hostname of the self-hosted Zitadel instance."
   type        = string
-  default     = "auth.cloud.blacksd.tech"
+  default     = "auth.cloud.blacksd.dev"
 }
 
 variable "zitadel_jwt_profile_json" {
