@@ -124,7 +124,9 @@ Files written on the NAS as `sc-transmission:synocommunity` show up as `42949672
 The media tree is owned `k8s-nfs:synocommunity` with the setgid bit, so every new file and directory inherits group `synocommunity` (gid 207066). Two parties write into it:
 
 - **Transmission** runs as `sc-transmission` with primary group `synocommunity`, so it can write into the group-writable tree with no DSM-side group edits.
-- **Sonarr / Radarr / Bazarr** run as `1027:100` (`k8s-nfs:users`) and carry `supplementalGroups: [207066]` in their pod security context. NFS AUTH_SYS sends that gid on the wire, so the pods can rename, chmod and delete what Transmission wrote (files 664, dirs 775).
+- **Sonarr / Radarr / Bazarr** run as `1027:100` (`k8s-nfs:users`) with `fsGroup: 207066`. NFS AUTH_SYS sends that gid on the wire, so the pods can rename, chmod and delete what Transmission wrote (files 664, dirs 775).
+
+**fsGroup must stay `synocommunity`.** The NFS CSI driver has `fsGroupPolicy: File`, so kubelet recursively chgrps the whole mounted tree to the pod's `fsGroup` and adds `g+rws`. With `fsGroup: 100` this silently flipped `/volume2/data/media` to `users` on the first remount and Transmission started failing with `Permission denied (13)`. `fsGroupChangePolicy: OnRootMismatch` keeps later restarts from re-walking the whole library once the root has the right group. Any other pod that mounts `arr-media` must use the same `fsGroup`.
 
 This replaces the DSM 6.2 workaround of hand-editing `/etc/group` to add `sc-transmission` to `users`, which DSM stripped on package updates. Everything is now declared in the deployments.
 
