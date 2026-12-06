@@ -4,19 +4,19 @@ Media automation stack (Sonarr, Radarr, Prowlarr, Bazarr, Trawl, Seerr) deployed
 
 - **Design spec:** `docs/superpowers/specs/2026-07-26-arr-stack-understairs-design.md`
 - **External access:** `sonarr|radarr|prowlarr|bazarr|seerr.homelab.blacksd.dev`, restricted to LAN (192.168.20.0/24) and Tailscale (100.64.0.0/10)
-- **Media root:** NFS `nas.homelab.blacksd.dev:/volume1/Media/data`, mounted at `/media` in Sonarr/Radarr/Bazarr pods. The mount targets a subpath of the Media shared folder because DSM's NFS server refuses to export shared-folder roots directly — same pattern as audiobookshelf mounting `/volume1/Apps/audiobookshelf-media`.
+- **Media root:** NFS `nas.homelab.blacksd.dev:/volume2/data/media`, mounted at `/media` in Sonarr/Radarr/Bazarr pods. Downloads and library share that tree so imports are hardlinks. The mount targets a subpath of the `data` shared folder because DSM's NFS server refuses to export shared-folder roots directly — same pattern as audiobookshelf mounting `/volume2/apps/audiobookshelf-media`.
 
 ## Prerequisites (one-time)
 
 On the NAS as an account with sudo:
 
 ```bash
-sudo mkdir -p /volume1/Media/data/{downloads/complete,downloads/incomplete,grownups/tv,grownups/movies,kids/tv,kids/movies}
-sudo chown -R 1027:100 /volume1/Media/data
-sudo chmod -R g+rwsX /volume1/Media/data
+sudo mkdir -p /volume2/data/media/{downloads/complete,downloads/incomplete,grownups/tv,grownups/movies,kids/tv,kids/movies}
+sudo chown -R k8s-nfs:synocommunity /volume2/data/media
+sudo chmod -R g+rwsX /volume2/data/media
 ```
 
-In DSM UI, add an NFS export for the `Media` shared folder covering the understairs cluster CIDR: `rw`, `async`, squash `No mapping`, non-privileged ports allowed, "Allow users to access mounted subfolders" enabled. The pods mount the `/data` subpath, not the shared-folder root — DSM's NFS server refuses share-root mounts even when they're advertised by `showmount`.
+In DSM UI, add an NFS export for the `data` shared folder covering the understairs cluster CIDR: `rw`, `async`, squash `No mapping`, non-privileged ports allowed, "Allow users to access mounted subfolders" enabled. The pods mount the `/media` subpath, not the shared-folder root — DSM's NFS server refuses share-root mounts even when they're advertised by `showmount`.
 
 ## Post-deploy configuration
 
@@ -45,7 +45,7 @@ http://trawl.arr.svc.cluster.local:8191
 
 In each: Settings → Download Clients → Add → Transmission:
 
-- Host: the LAN IP of the external Transmission host
+- Host: `nas.homelab.blacksd.dev` (Transmission runs as a DSM package)
 - Port: Transmission's RPC port (usually 9091)
 - URL Base: `/transmission/` (Transmission default)
 - Username / Password: the RPC credentials

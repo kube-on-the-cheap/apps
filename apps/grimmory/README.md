@@ -25,7 +25,7 @@ The settings live in the `grimmory-mariadb` PVC. Deleting that PVC erases them.
 
 ### DSM-side prep (one-time, before first rollout)
 
-The NFS share at `/volume1/Apps/grimmory` must exist on the Synology with:
+The NFS share at `/volume2/apps/grimmory` must exist on the Synology with:
 
 - DSM user `k8s-nfs` (UID 1027, GID 100 = `users`) granted R/W.
 - NFS export: no-mapping squash, R/W, async, non-privileged ports allowed, subfolder
@@ -33,11 +33,11 @@ The NFS share at `/volume1/Apps/grimmory` must exist on the Synology with:
 - Share contents pre-chowned. SSH to NAS and run:
 
   ```
-  sudo chown -R k8s-nfs:users /volume1/Apps/grimmory/
-  sudo chmod -R g+rwsX /volume1/Apps/grimmory/
-  sudo mkdir -p /volume1/Apps/grimmory/bookdrop
-  sudo chown k8s-nfs:users /volume1/Apps/grimmory/bookdrop
-  sudo chmod g+rwsX /volume1/Apps/grimmory/bookdrop
+  sudo chown -R k8s-nfs:synocommunity /volume2/apps/grimmory/
+  sudo chmod -R g+rwsX /volume2/apps/grimmory/
+  sudo mkdir -p /volume2/apps/grimmory/bookdrop
+  sudo chown k8s-nfs:synocommunity /volume2/apps/grimmory/bookdrop
+  sudo chmod g+rwsX /volume2/apps/grimmory/bookdrop
   ```
 
   `sudo` is required — DSM's SSH shell does not chown shared folders without it.
@@ -45,10 +45,10 @@ The NFS share at `/volume1/Apps/grimmory` must exist on the Synology with:
 ### Library path inside the container
 
 When adding a library in the Grimmory UI, the path is **`/books`** (or a subdirectory).
-Not `/volume1/...` — that's the NAS path, invisible to the container.
+Not `/volume2/...` — that's the NAS path, invisible to the container.
 
 BookDrop watches `/bookdrop`, which is a `subPath: bookdrop` mount of the same NFS PVC.
-Files dropped via SMB into `/volume1/Apps/grimmory/bookdrop/` on the NAS land there.
+Files dropped via SMB into `/volume2/apps/grimmory/bookdrop/` on the NAS land there.
 
 ### Image source
 

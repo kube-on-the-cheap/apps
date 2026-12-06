@@ -20,4 +20,4 @@ spec:
     volumeHandle: calibre-web-library
     volumeAttributes:
       server: nas.homelab.blacksd.dev
-      share: /volume1/Apps/calibre-library
+      share: /volume2/apps/calibre-library

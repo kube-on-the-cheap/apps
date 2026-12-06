@@ -20,4 +20,4 @@ spec:
     volumeHandle: arr-media
     volumeAttributes:
       server: nas.homelab.blacksd.dev
-      share: /volume1/Media/data
+      share: /volume2/data/media

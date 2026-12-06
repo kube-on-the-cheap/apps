@@ -1,6 +1,8 @@
 # arr stack — operations reference
 
-Rollout landed via PR #24 (deploy) + follow-up fixes on `main`. This file captures the *live* configuration snapshots taken after we fought through the initial issues, plus the load-bearing platform quirks (Synology DSM 6.2 + NFSv4 + Kubernetes) that shape how the stack has to be operated. Read this before touching Transmission, DSM shares, or the Radarr/Sonarr root folders.
+Rollout landed via PR #24 (deploy) + follow-up fixes on `main`. This file captures the *live* configuration snapshots taken after we fought through the initial issues, plus the load-bearing platform quirks (Synology DSM + NFSv4 + Kubernetes) that shape how the stack has to be operated. Read this before touching Transmission, DSM shares, or the Radarr/Sonarr root folders.
+
+The NAS was rebuilt on DSM 7.4 in December 2026: the media tree moved from `/volume1/Media/data` to `/volume2/data/media`, and Transmission moved to the NVMe volume. The DSM quirks section was written on DSM 6.2 and is kept as reference.
 
 For the deploy checklist and post-install wizard steps, see `README.md`. This file is the *maintenance* companion.
 
@@ -21,11 +23,11 @@ movieDirectory = (default, uses <download-dir>/<category>)
 
 ```
 host        = nas.homelab.blacksd.dev
-remotePath  = /volume1/Media/data/downloads/complete/
+remotePath  = /volume2/data/media/downloads/complete/
 localPath   = /media/downloads/complete/
 ```
 
-Radarr does prefix-match on the mapping. When it queries Transmission and Transmission reports a completed file at `/volume1/Media/data/downloads/complete/radarr/<name>.mkv`, Radarr strips the mapped prefix and joins the remainder to arrive at `/media/downloads/complete/radarr/<name>.mkv` inside the pod. So this single mapping covers both category subdirs and top-level completions.
+Radarr does prefix-match on the mapping. When it queries Transmission and Transmission reports a completed file at `/volume2/data/media/downloads/complete/radarr/<name>.mkv`, Radarr strips the mapped prefix and joins the remainder to arrive at `/media/downloads/complete/radarr/<name>.mkv` inside the pod. So this single mapping covers both category subdirs and top-level completions.
 
 ### Radarr root folders
 
@@ -50,23 +52,26 @@ importExtraFiles                = false
 ### Transmission (on DSM)
 
 ```
-Runs as user  = sc-transmission (uid 177169)
-Runs in group = transmission (gid 190144) + sc-download (65536) + users (100)
-download-dir  = /volume1/Media/data/downloads/complete
-incomplete-dir = /volume1/Media/data/downloads/incomplete
-umask         = 2   (files created 664, dirs 775 — group-writable)
+Package        = SynoCommunity transmission, installed on /volume3 (NVMe)
+Config dir     = /volume3/@appdata/transmission
+Runs as user   = sc-transmission (uid 177169)
+Runs in group  = synocommunity (gid 207066)
+download-dir   = /volume2/data/media/downloads/complete
+incomplete-dir = /volume2/data/media/downloads/incomplete
+umask          = 002 (files created 664, dirs 775, group-writable)
+port-forwarding-enabled = false (static dst-nat for 51413 on the edge router)
 ```
 
-The `users` (100) supplementary group is the one that lets Transmission write into directories owned by `k8s-nfs:users`. See "sc-transmission group membership" below for how that was added and how to restore it if DSM strips it.
+Only the package binaries and config live on the NVMe; every download lands on Volume 2 next to the library. See "Shared group: synocommunity" below for how Transmission and the pods share write access.
 
 ## Filesystem layout (authoritative)
 
 ```
-NAS (DSM 6.2):
-  /volume1/Media                          (shared folder, DSM-ACL managed, mode 0000+)
-    data/                                 (Linux-mode, k8s-nfs:users, 2775)
+NAS (DSM 7.4, Volume 2 = RAID1 btrfs):
+  /volume2/data                           (shared folder, NFS export to 192.168.20.0/24)
+    media/                                (k8s-nfs:synocommunity, 2775)
       downloads/
-        complete/                         (k8s-nfs:users 2770)
+        complete/                         (k8s-nfs:synocommunity 2775)
           radarr/                         (created by Radarr on first grab)
           sonarr/                         (created by Sonarr on first grab)
         incomplete/
@@ -78,7 +83,7 @@ NAS (DSM 6.2):
         tv/                               (Sonarr root folder, .gitkeep sentinel present)
 
 Pods (mounted view, via nfs.csi.k8s.io):
-  /media                                  (= NAS:/volume1/Media/data)
+  /media                                  (= NAS:/volume2/data/media)
     downloads/complete/…                  (Transmission writes; *arrs read/hardlink)
     grownups/movies/…                     (Radarr writes)
     grownups/tv/…                         (Sonarr writes)
@@ -88,11 +93,11 @@ Pods (mounted view, via nfs.csi.k8s.io):
 
 Everything the *arrs need lives on a single NFS export. Hardlinks between `downloads/complete/` and `grownups/{tv,movies}` or `kids/{tv,movies}` succeed because the whole tree is a single filesystem from the client's perspective. If any of those paths ever migrate to a different shared folder or a different volume, hardlinks silently degrade to copies.
 
-## DSM 6.2 platform quirks (learned the hard way)
+## DSM platform quirks (learned the hard way on DSM 6.2)
 
 ### Shared-folder root NFS mounts don't work
 
-DSM's NFS server exports a shared folder but the mount point at the share root (e.g. `nas:/volume1/Media`) returns ENOENT to clients. Same shared folder mounted one level deep (e.g. `nas:/volume1/Media/data`) works fine. This is a DSM quirk — every working NFS mount in this cluster (`/volume1/Apps/audiobookshelf-media`, `/volume1/Apps/grimmory`) targets a subdirectory. Never point a new PV at a shared-folder root.
+DSM's NFS server exports a shared folder but the mount point at the share root (e.g. `nas:/volume2/data`) returns ENOENT to clients. Same shared folder mounted one level deep (e.g. `nas:/volume2/data/media`) works fine. This is a DSM quirk — every working NFS mount in this cluster (`/volume2/apps/audiobookshelf-media`, `/volume2/apps/grimmory`) targets a subdirectory. Never point a new PV at a shared-folder root.
 
 ### Newly-created shared folders can be poisoned by initial failed mounts
 
@@ -106,37 +111,31 @@ Shared folders show `d---------+` in `ls -la` when they're DSM-ACL-managed. The 
 
 DSM's UI checkbox "Allow users to access mounted subfolders" sets `crossmnt` on the NFS export. On newly-created shares, this interacts badly with NFSv4 pseudo-root resolution and causes ENOENT for the share root itself.
 
-**Rule:** leave the checkbox OFF while a share is fresh and until every intended cluster mount has succeeded at least once. Subpath mounts still work fine without it — see `pv-media.yaml` which mounts `/volume1/Media/data`, not the share root.
+**Rule:** leave the checkbox OFF while a share is fresh and until every intended cluster mount has succeeded at least once. Subpath mounts still work fine without it — see `pv-media.yaml` which mounts `/volume2/data/media`, not the share root.
 
-**Safe to enable later on an established share.** Once the share has been mounted successfully and pods are Ready, enabling the checkbox does NOT retroactively break existing mounts (`exportfs -ra` reloads the export table but doesn't unmount live clients). Verified on 2026-08-09 when we enabled it on `Media` to let Kodi mount `/volume1/Media/data/grownups/movies` — all six arr pods stayed 1/1 Running, zero restarts, writes still worked. If you need to enable it for a downstream consumer (Kodi, Plex, another workstation), do it and just watch `kubectl -n arr get pods -w` for a minute afterward.
+**Safe to enable later on an established share.** Once the share has been mounted successfully and pods are Ready, enabling the checkbox does NOT retroactively break existing mounts (`exportfs -ra` reloads the export table but doesn't unmount live clients). Verified on 2026-08-09 when we enabled it on `Media` to let Kodi mount `/volume2/data/media/grownups/movies` — all six arr pods stayed 1/1 Running, zero restarts, writes still worked. If you need to enable it for a downstream consumer (Kodi, Plex, another workstation), do it and just watch `kubectl -n arr get pods -w` for a minute afterward.
 
 ### DSM NFSv4 identity mapping shows nobody:nobody in pods
 
-Files written on the NAS as `sc-transmission:transmission` show up as `4294967294:4294967294` (nobody) inside the pod's `ls -la`. This is cosmetic — the kernel still compares the raw UIDs on the wire against the pod's UID for POSIX checks, so reads/writes work despite the confusing labels. The reason is idmapd domain mismatch between DSM (`Domain=homelab.blacksd.tech` in `/etc/idmapd.conf`) and the pod's client, which we haven't reconciled. Don't chase this unless something actually breaks.
+Files written on the NAS as `sc-transmission:synocommunity` show up as `4294967294:4294967294` (nobody) inside the pod's `ls -la`. This is cosmetic — the kernel still compares the raw UIDs on the wire against the pod's UID for POSIX checks, so reads/writes work despite the confusing labels. The reason is idmapd domain mismatch between DSM (`Domain=homelab.blacksd.tech` in `/etc/idmapd.conf`) and the pod's client, which we haven't reconciled. Don't chase this unless something actually breaks.
 
-## sc-transmission group membership
+## Shared group: synocommunity
 
-Transmission runs as user `sc-transmission`. It's in `transmission` (its primary GID) and `sc-download` by default. It needs to be added to `users` (GID 100) so it can write to `/volume1/Media/data/downloads/{complete,incomplete}/` (owned `k8s-nfs:users`).
+The media tree is owned `k8s-nfs:synocommunity` with the setgid bit, so every new file and directory inherits group `synocommunity` (gid 207066). Two parties write into it:
 
-DSM 6.2's `synogroup` binary is buggy and both `--member` and `--add` returned opaque `SYNOLocalAccountGroupSet` errors when trying to add sc-transmission to `users`. `usermod` doesn't exist on DSM. The fix that worked was direct `/etc/group` editing:
+- **Transmission** runs as `sc-transmission` with primary group `synocommunity`, so it can write into the group-writable tree with no DSM-side group edits.
+- **Sonarr / Radarr / Bazarr** run as `1027:100` (`k8s-nfs:users`) and carry `supplementalGroups: [207066]` in their pod security context. NFS AUTH_SYS sends that gid on the wire, so the pods can rename, chmod and delete what Transmission wrote (files 664, dirs 775).
+
+This replaces the DSM 6.2 workaround of hand-editing `/etc/group` to add `sc-transmission` to `users`, which DSM stripped on package updates. Everything is now declared in the deployments.
+
+If imports start failing with permission errors, check:
 
 ```bash
-# Current line (empty member list — DSM's synogroup shows this as empty even though users
-# is a primary GID for many accounts)
-sudo grep "^users:" /etc/group
-
-# Add sc-transmission as a supplementary member
-sudo sed -i.bak 's/^users:x:100:$/users:x:100:sc-transmission/' /etc/group
-
-# Verify
+# On the NAS: Transmission still in synocommunity?
 id sc-transmission
-# Expect: groups=190144(transmission),65536(sc-download),100(users)
-
-# Restart Transmission so the running process picks up the new group
-sudo synopkg restart Transmission
+# In a pod: supplementary group present?
+kubectl -n arr exec deploy/radarr -- id
 ```
-
-DSM may re-sync `/etc/group` from its internal user database on package updates or user-UI edits, which would silently strip this. Do NOT touch sc-transmission in DSM Control Panel → User → Edit — that WILL strip `users`. If Transmission starts failing writes to `/volume1/Media/data/downloads/` again, re-check `id sc-transmission` and re-run the sed if needed.
 
 ## Radarr / Sonarr root folder failsafe
 
@@ -152,11 +151,11 @@ This is defensive behavior for when NFS silently goes missing — the *arr doesn
 Workaround: drop a sentinel file in each empty root folder:
 
 ```bash
-sudo touch /volume1/Media/data/grownups/movies/.gitkeep
-sudo touch /volume1/Media/data/grownups/tv/.gitkeep
-sudo touch /volume1/Media/data/kids/movies/.gitkeep
-sudo touch /volume1/Media/data/kids/tv/.gitkeep
-sudo chgrp users /volume1/Media/data/{grownups,kids}/{movies,tv}/.gitkeep
+sudo touch /volume2/data/media/grownups/movies/.gitkeep
+sudo touch /volume2/data/media/grownups/tv/.gitkeep
+sudo touch /volume2/data/media/kids/movies/.gitkeep
+sudo touch /volume2/data/media/kids/tv/.gitkeep
+sudo chgrp synocommunity /volume2/data/media/{grownups,kids}/{movies,tv}/.gitkeep
 ```
 
 Radarr's next scan will see the folder as non-empty and stop the failsafe warnings. Once real movies are imported, the sentinels are optional (safe to leave in place).
@@ -201,14 +200,14 @@ done
 Same inode number = hardlink succeeded. Different inode = Radarr fell back to copy (both files exist independently, downloads dir uses double the space).
 
 Common reasons hardlinks silently degrade to copies:
-- Source and destination are on different filesystems (shouldn't happen with our setup, but if Media/data ever spans mounts, they will)
+- Source and destination are on different filesystems (shouldn't happen with our setup, but if data/media ever spans mounts, they will)
 - `copyUsingHardlinks: false` in Radarr's media management config
 - Manual Import wizard was set to Move or Copy (only "Hardlink" mode preserves the source)
 - File was moved/deleted before Radarr saw it complete
 
 ## Category behavior in Transmission
 
-Vanilla Transmission has no concept of "categories". Radarr fakes it by prefixing the download directory with the category name — completions land in `/volume1/Media/data/downloads/complete/radarr/`, not directly in `complete/`. Sonarr does the same with `.../complete/sonarr/`. When Radarr polls Transmission for its queue, it looks for torrents whose `download-dir` starts with the expected category prefix.
+Vanilla Transmission has no concept of "categories". Radarr fakes it by prefixing the download directory with the category name — completions land in `/volume2/data/media/downloads/complete/radarr/`, not directly in `complete/`. Sonarr does the same with `.../complete/sonarr/`. When Radarr polls Transmission for its queue, it looks for torrents whose `download-dir` starts with the expected category prefix.
 
 **This means manually-added torrents (added directly in Transmission's UI, not grabbed by Radarr) are INVISIBLE to Radarr's auto-import**, because they lack the category prefix. For those, you have to either move the files to `.../complete/radarr/` and rescan, or use the Manual Import flow.
 
@@ -227,7 +226,7 @@ If Radarr isn't seeing/importing a completed download:
    ```bash
    kubectl -n arr exec deploy/radarr -- ls -la /media/downloads/complete/
    ```
-   Mode `----------` on a file = it was moved from a DSM-ACL share (Grownups, Kids) and inherited POSIX 0000. Fix: `sudo chmod 664` on the file, `sudo chgrp users`.
+   Mode `----------` on a file = it was moved from a DSM-ACL share (Grownups, Kids) and inherited POSIX 0000. Fix: `sudo chmod 664` on the file, `sudo chgrp synocommunity`.
 4. **Verify Remote Path Mapping** — the API endpoint `/api/v3/remotepathmapping` shows what's active; the host has to exactly match what Radarr uses to talk to Transmission.
 
 ## Related files

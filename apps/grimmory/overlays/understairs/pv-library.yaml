@@ -20,4 +20,4 @@ spec:
     volumeHandle: grimmory-library
     volumeAttributes:
       server: nas.homelab.blacksd.dev
-      share: /volume1/Apps/grimmory
+      share: /volume2/apps/grimmory

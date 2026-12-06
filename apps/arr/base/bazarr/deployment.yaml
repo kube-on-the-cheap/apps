@@ -25,6 +25,10 @@ spec:
         runAsUser: 1027
         runAsGroup: 100
         fsGroup: 100
+        # synocommunity on the NAS: group owner of /volume2/data/media and
+        # primary group of sc-transmission, so pods can manage its downloads
+        supplementalGroups:
+          - 207066
       containers:
         - name: bazarr
           image: lscr.io/linuxserver/bazarr:1.6.0

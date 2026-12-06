@@ -20,4 +20,4 @@ spec:
     volumeHandle: audiobookshelf-media
     volumeAttributes:
       server: nas.homelab.blacksd.dev
-      share: /volume1/Apps/audiobookshelf-media
+      share: /volume2/apps/audiobookshelf-media
