@@ -62,3 +62,10 @@ variable "kids" {
   type        = list(string)
   default     = []
 }
+
+variable "instance_owners" {
+  description = "Usernames who get IAM_OWNER on the Zitadel instance (Console administration). Each must be a key in `users`. Provided by Terragrunt via SOPS decrypt of users.sops.yaml (`groups.instance_owners`)."
+  sensitive   = true
+  type        = list(string)
+  default     = []
+}

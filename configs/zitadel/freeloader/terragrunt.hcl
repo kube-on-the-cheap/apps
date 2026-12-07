@@ -31,4 +31,5 @@ inputs = {
   admins                   = try(local.users_data.groups.admins, [])
   grownups                 = try(local.users_data.groups.grownups, [])
   kids                     = try(local.users_data.groups.kids, [])
+  instance_owners          = try(local.users_data.groups.instance_owners, [])
 }

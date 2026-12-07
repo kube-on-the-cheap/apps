@@ -45,6 +45,23 @@ The Helm chart's setup job creates a machine user `iam-admin` with
 Keep the `iam-admin` and `iam-admin-pat` secrets: they are the recovery
 path if human admin access is lost (see `apps/zitadel/GETTING_STARTED.md`).
 
+## Console administrator access
+
+Project roles (`groups.admins` etc.) only affect tokens for Homelab apps;
+they do not give access to the instance administration section of the
+Console. That requires an instance (IAM) membership, which
+`instance_members.tf` grants as `IAM_OWNER` to every username listed in
+`groups.instance_owners` in `users.sops.yaml`:
+
+```yaml
+groups:
+  instance_owners:
+    - <username>
+```
+
+This replaces the manual `POST /admin/v1/members` call (AddIAMMember).
+Log out and back in after applying so the Console picks up the new role.
+
 ## Google sign-in (manual)
 
 The Google IdP (`google_idp.tf`) depends on an OAuth client in Google Auth
@@ -110,8 +127,8 @@ follow-up specs. Reference `local.org_id` for the org context.
 
 | Name | Version |
 |------|---------|
-| <a name="provider_random"></a> [random](#provider\_random) | 3.9.0 |
-| <a name="provider_zitadel"></a> [zitadel](#provider\_zitadel) | 2.12.8 |
+| <a name="provider_random"></a> [random](#provider\_random) | ~> 3.6 |
+| <a name="provider_zitadel"></a> [zitadel](#provider\_zitadel) | ~> 2.12 |
 
 ## Modules
 
@@ -127,6 +144,7 @@ No modules.
 | [zitadel_default_login_policy.default](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/default_login_policy) | resource |
 | [zitadel_human_user.users](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/human_user) | resource |
 | [zitadel_idp_google.google](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/idp_google) | resource |
+| [zitadel_instance_member.owners](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/instance_member) | resource |
 | [zitadel_project.homelab](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/project) | resource |
 | [zitadel_project_role.admins](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/project_role) | resource |
 | [zitadel_project_role.grownups](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/project_role) | resource |
@@ -144,6 +162,7 @@ No modules.
 | <a name="input_google_client_id"></a> [google\_client\_id](#input\_google\_client\_id) | Client ID of the Google OAuth web-application client used for the Google IdP. Provided by Terragrunt via SOPS decrypt of google-oauth.sops.yaml. | `string` | n/a | yes |
 | <a name="input_google_client_secret"></a> [google\_client\_secret](#input\_google\_client\_secret) | Client secret of the Google OAuth web-application client used for the Google IdP. Provided by Terragrunt via SOPS decrypt of google-oauth.sops.yaml. | `string` | n/a | yes |
 | <a name="input_grownups"></a> [grownups](#input\_grownups) | Usernames who get the 'grownups' role on the Homelab project. Each must be a key in `users`. Provided by Terragrunt via SOPS decrypt of users.sops.yaml (`groups.grownups`). | `list(string)` | `[]` | no |
+| <a name="input_instance_owners"></a> [instance\_owners](#input\_instance\_owners) | Usernames who get IAM\_OWNER on the Zitadel instance (Console administration). Each must be a key in `users`. Provided by Terragrunt via SOPS decrypt of users.sops.yaml (`groups.instance_owners`). | `list(string)` | `[]` | no |
 | <a name="input_kids"></a> [kids](#input\_kids) | Usernames who get the 'kids' role on the Homelab project. Each must be a key in `users`. Provided by Terragrunt via SOPS decrypt of users.sops.yaml (`groups.kids`). | `list(string)` | `[]` | no |
 | <a name="input_users"></a> [users](#input\_users) | Map of Zitadel human users keyed by username. Provided by Terragrunt via SOPS decrypt of users.sops.yaml. | <pre>map(object({<br/>    first_name         = string<br/>    last_name          = string<br/>    email              = string<br/>    display_name       = optional(string)<br/>    nick_name          = optional(string)<br/>    preferred_language = optional(string)<br/>  }))</pre> | n/a | yes |
 | <a name="input_users_group"></a> [users\_group](#input\_users\_group) | Usernames who get the 'users' role on the Homelab project. Each must be a key in `users`. Provided by Terragrunt via SOPS decrypt of users.sops.yaml (`groups.users`). | `list(string)` | `[]` | no |
