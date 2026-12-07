@@ -57,7 +57,7 @@ spec:
                   name: psono-pg-app
                   key: uri
             - name: PSONO_EMAIL_FROM
-              value: "do-not-reply@mail.cloud.blacksd.tech"
+              value: "do-not-reply@mail.cloud.blacksd.dev"
             - name: PSONO_EMAIL_HOST
               value: "smtp.email.eu-frankfurt-1.oci.oraclecloud.com"
             - name: PSONO_EMAIL_PORT

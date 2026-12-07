@@ -117,7 +117,7 @@ DSM's UI checkbox "Allow users to access mounted subfolders" sets `crossmnt` on 
 
 ### DSM NFSv4 identity mapping shows nobody:nobody in pods
 
-Files written on the NAS as `sc-transmission:synocommunity` show up as `4294967294:4294967294` (nobody) inside the pod's `ls -la`. This is cosmetic — the kernel still compares the raw UIDs on the wire against the pod's UID for POSIX checks, so reads/writes work despite the confusing labels. The reason is idmapd domain mismatch between DSM (`Domain=homelab.blacksd.tech` in `/etc/idmapd.conf`) and the pod's client, which we haven't reconciled. Don't chase this unless something actually breaks.
+Files written on the NAS as `sc-transmission:synocommunity` show up as `4294967294:4294967294` (nobody) inside the pod's `ls -la`. This is cosmetic — the kernel still compares the raw UIDs on the wire against the pod's UID for POSIX checks, so reads/writes work despite the confusing labels. The reason is idmapd domain mismatch between DSM (`Domain=homelab.blacksd.dev` in `/etc/idmapd.conf`) and the pod's client, which we haven't reconciled. Don't chase this unless something actually breaks.
 
 ## Shared group: synocommunity
 

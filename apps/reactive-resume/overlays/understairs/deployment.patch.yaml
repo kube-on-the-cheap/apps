@@ -63,7 +63,7 @@ spec:
             - name: SMTP_SECURE
               value: "false"
             - name: SMTP_FROM
-              value: "Reactive Resume (Marco's Homelab) <do-not-reply@mail.cloud.blacksd.tech>"
+              value: "Reactive Resume (Marco's Homelab) <do-not-reply@mail.cloud.blacksd.dev>"
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:

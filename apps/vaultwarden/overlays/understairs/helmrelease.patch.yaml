@@ -17,7 +17,7 @@ spec:
     smtp:
       host: smtp.email.eu-frankfurt-1.oci.oraclecloud.com
       port: 587
-      from: do-not-reply@mail.cloud.blacksd.tech
+      from: do-not-reply@mail.cloud.blacksd.dev
       fromName: Marco's Homelab - Vaultwarden
       security: starttls
       authMechanism: Plain

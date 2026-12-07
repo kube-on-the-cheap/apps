@@ -80,7 +80,7 @@ spec:
               # STARTTLS on 587 — same wiring as Readeck / SparkyFitness.
               SMTP_AUTH_STRATEGY: TLS
               SMTP_FROM_NAME: "Marco's Homelab - Mealie"
-              SMTP_FROM_EMAIL: do-not-reply@mail.cloud.blacksd.tech
+              SMTP_FROM_EMAIL: do-not-reply@mail.cloud.blacksd.dev
               SMTP_USER:
                 valueFrom:
                   secretKeyRef:

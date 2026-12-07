@@ -50,9 +50,9 @@ spec:
             - name: READECK_MAIL_ENCRYPTION
               value: "starttls"
             - name: READECK_MAIL_FROM
-              value: "Marco's Homelab - Readeck <do-not-reply@mail.cloud.blacksd.tech>"
+              value: "Marco's Homelab - Readeck <do-not-reply@mail.cloud.blacksd.dev>"
             - name: READECK_MAIL_FROMNOREPLY
-              value: "Marco's Homelab - Readeck <do-not-reply@mail.cloud.blacksd.tech>"
+              value: "Marco's Homelab - Readeck <do-not-reply@mail.cloud.blacksd.dev>"
             - name: READECK_MAIL_USERNAME
               valueFrom:
                 secretKeyRef:

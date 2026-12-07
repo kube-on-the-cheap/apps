@@ -8,7 +8,7 @@ locals {
     project_id = local.project_details.short_form
   }
   state_bucket = "kube-on-the-cheap-3st1qzzy"
-  domain_name  = "blacksd.tech"
+  domain_name  = "blacksd.dev"
 }
 
 inputs = {

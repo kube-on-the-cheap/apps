@@ -128,7 +128,7 @@ spec:
         port: 587
         # STARTTLS on 587 — same wiring as Readeck / Psono / etc.
         secure: false
-        from: "Marco's Homelab - SparkyFitness <do-not-reply@mail.cloud.blacksd.tech>"
+        from: "Marco's Homelab - SparkyFitness <do-not-reply@mail.cloud.blacksd.dev>"
         secrets:
           existingSecret: smtp-creds
           existingSecretKeys:
