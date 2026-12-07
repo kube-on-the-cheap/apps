@@ -5,39 +5,82 @@ Terraform module for managing the self-hosted Zitadel instance at
 
 ## What this manages
 
-Provider configuration, default-organization discovery, and a placeholder
-for future per-client OIDC application resources. No Zitadel resources
-are defined in this module today; per-client files (e.g., `grimmory.tf`)
-land here in follow-up specs and reference `local.org_id`.
+The instance default login policy and Google IdP, human users (from
+`users.sops.yaml`), the `Homelab` project with its roles and per-user
+grants, the `setGroupsClaim` token action, and per-app OIDC clients
+(e.g. `grimmory.tf`). The default organization is discovered via
+`data.zitadel_orgs` and exposed as `local.org_id`.
 
 ## One-time bootstrap
 
-> The instance was redeployed from scratch on 2026-12 (the previous database
-> and its Barman backups are gone). The remote state at
-> `blacksd/zitadel/terraform.tfstate` and `zitadel-key.sops.json` still
-> describe the old instance: move that state object aside in GCS and replace
-> the key (steps below) before the first `terragrunt apply`.
+The Helm chart's setup job creates a machine user `iam-admin` with
+`IAM_OWNER` and stores its JWT key in the `iam-admin` secret (namespace
+`zitadel`). Terraform uses that key directly; no Console steps needed.
 
-1. Log into the Zitadel Console at `https://auth.cloud.blacksd.dev`.
-2. Create a Service User in the default organization with
-   **Access Token Type = JWT**.
-3. Grant the Service User `IAM_OWNER` at the org level.
-4. Generate a JSON key for the Service User — the Console downloads
-   it once.
-5. Move the downloaded file to
-   `configs/zitadel/freeloader/zitadel-key.sops.json`, then encrypt:
+1. Export the key and encrypt it:
    ```bash
    cd configs/zitadel/freeloader
+   kubectl -n zitadel get secret iam-admin \
+     -o jsonpath='{.data.iam-admin\.json}' | base64 -d > zitadel-key.sops.json
    sops --encrypt --in-place zitadel-key.sops.json
+   sops -d zitadel-key.sops.json | jq -r .type   # -> serviceaccount
    ```
-6. Verify round-trip:
+   The repo-root `.sops.yaml` rule matches the file automatically.
+2. Start from empty state. After a redeploy the remote state at
+   `blacksd/zitadel/terraform.tfstate` still references the old instance,
+   and refresh fails with `Organisation doesn't exist (AUTH-Bs7Ds)`.
+   Drop every managed resource from state (zsh):
    ```bash
-   sops -d zitadel-key.sops.json | jq -r .type   # → serviceaccount
+   terragrunt state list | rg -v '^data\.' | tr '\n' '\0' | xargs -0 terragrunt state rm
    ```
+3. Check the Google Auth Platform settings against the checklist in
+   [Google sign-in (manual)](#google-sign-in-manual). After a domain change
+   the redirect URIs are the part most likely to be stale.
+4. `terragrunt apply`. The default login policy is a singleton, so
+   "create" overwrites the instance defaults rather than adding a policy.
+5. OIDC client IDs and secrets are new after a redeploy: re-read the
+   outputs (e.g. `terragrunt output -raw grimmory_client_id`) and update
+   the consuming apps.
 
-The repo-root `.sops.yaml` rule
-(`path_regex: \.sops(?:\.(?:yaml|json))?$`) matches the file
-automatically.
+Keep the `iam-admin` and `iam-admin-pat` secrets: they are the recovery
+path if human admin access is lost (see `apps/zitadel/GETTING_STARTED.md`).
+
+## Google sign-in (manual)
+
+The Google IdP (`google_idp.tf`) depends on an OAuth client in Google Auth
+Platform. Google exposes no API for standard OAuth web clients or the
+consent screen, so this part cannot be managed by Terraform. The client
+ID and secret live in `configs/zitadel/freeloader/google-oauth.sops.yaml`.
+
+Console: Google Cloud -> **Google Auth Platform**, in the project that owns
+that client.
+
+**Branding**
+- App name: shown on the Google consent screen; pick something users
+  recognise.
+- User support email and developer contact email: set.
+- Authorized domains: `blacksd.dev`.
+
+**Audience**
+- User type: **External**.
+- Publishing status: **In production**. In *Testing*, only listed test
+  users can sign in and refresh tokens expire after 7 days.
+
+**Data Access**
+- Scopes: `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile`
+  only (matches `scopes` in `google_idp.tf`). Non-sensitive scopes need no
+  Google verification.
+
+**Clients** (type *Web application*)
+- Authorized JavaScript origins: none needed.
+- Authorized redirect URIs:
+  - `https://auth.cloud.blacksd.dev/idps/callback` (Login V2)
+  - `https://auth.cloud.blacksd.dev/ui/login/login/externalidp/callback`
+    (Login V1)
+
+If the client secret is rotated, update `google-oauth.sops.yaml` and run
+`terragrunt apply`. A missing or stale redirect URI shows up as
+`Error 400: redirect_uri_mismatch` on the Google screen.
 
 ## Day-to-day workflow
 

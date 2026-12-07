@@ -1,5 +1,5 @@
 resource "zitadel_default_login_policy" "default" {
-  # Values captured from the live instance default via terragrunt import.
+  # Originally captured from the instance defaults via terragrunt import.
   # Changing any of these alters login behavior for every org on this instance.
   user_login                    = true
   allow_register                = false
