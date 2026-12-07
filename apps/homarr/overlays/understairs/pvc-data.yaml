@@ -2,12 +2,12 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: calibre-web-config
-  namespace: calibre-web
+  name: homarr-data
+  namespace: homarr
 spec:
   accessModes:
     - ReadWriteOnce
   storageClassName: openebs-rawfile
   resources:
     requests:
-      storage: 1Gi
+      storage: 2Gi

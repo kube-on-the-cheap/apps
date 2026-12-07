@@ -7,7 +7,7 @@ metadata:
 spec:
   instances: 1
 
-  # Repo standard — same 16.2 pin as Readeck, NetBox, Ghostfolio.
+  # Repo standard — same 16.2 pin as Readeck, NetBox.
   # SparkyFitness migrations use standard SQL; no PG18-only features.
   imageName: ghcr.io/cloudnative-pg/postgresql:16.2
 

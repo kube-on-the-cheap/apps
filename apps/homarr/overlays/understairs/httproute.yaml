@@ -2,8 +2,8 @@
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: homepage
-  namespace: homepage
+  name: homarr
+  namespace: homarr
 spec:
   parentRefs:
     - name: external
@@ -16,19 +16,19 @@ spec:
             type: PathPrefix
             value: /
       backendRefs:
-        - name: homepage
+        - name: homarr
           port: 80
 ---
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
 metadata:
-  name: homepage-ip-filter
-  namespace: homepage
+  name: homarr-ip-filter
+  namespace: homarr
 spec:
   targetRef:
     group: gateway.networking.k8s.io
     kind: HTTPRoute
-    name: homepage
+    name: homarr
   authorization:
     defaultAction: Deny
     rules:

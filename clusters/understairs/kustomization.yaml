@@ -4,7 +4,7 @@ resources:
   - arr.yaml
   - audiobookshelf.yaml
   - grimmory.yaml
-  - homepage.yaml
+  - homarr.yaml
   - linkwarden.yaml
   - mealie.yaml
   - mindwtr.yaml

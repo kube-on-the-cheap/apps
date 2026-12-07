@@ -126,7 +126,7 @@ spec:
         enabled: true
         host: smtp.email.eu-frankfurt-1.oci.oraclecloud.com
         port: 587
-        # STARTTLS on 587 — same wiring as Readeck / Psono / etc.
+        # STARTTLS on 587 — same wiring as Readeck / etc.
         secure: false
         from: "Marco's Homelab - SparkyFitness <do-not-reply@mail.cloud.blacksd.dev>"
         secrets:
