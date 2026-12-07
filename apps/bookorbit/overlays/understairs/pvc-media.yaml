@@ -2,13 +2,13 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: grimmory-library
-  namespace: grimmory
+  name: bookorbit-media
+  namespace: bookorbit
 spec:
   accessModes:
     - ReadWriteMany
   storageClassName: ""
   resources:
     requests:
-      storage: 2Gi
-  volumeName: grimmory-library
+      storage: 2Ti
+  volumeName: bookorbit-media

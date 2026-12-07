@@ -1,0 +1,74 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookorbit
+  namespace: bookorbit
+spec:
+  template:
+    spec:
+      # Creates the library directories as k8s-nfs:synocommunity before the
+      # app's subPath mounts resolve. Without it kubelet would create any
+      # missing one as root, and the app could not write to it.
+      initContainers:
+        - name: library-dirs
+          image: ghcr.io/bookorbit/bookorbit:3.12.0
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              umask 002
+              for d in grownups/books grownups/audiobooks kids/books kids/audiobooks; do
+                mkdir -p "/media/$d"
+              done
+          securityContext:
+            runAsUser: 1027
+            runAsGroup: 207066
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: media
+              mountPath: /media
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+      containers:
+        - name: bookorbit
+          env:
+            - name: APP_URL
+              value: "https://library.homelab.blacksd.dev"
+            # CNPG's uri uses the postgresql:// scheme, which node-postgres
+            # accepts.
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: bookorbit-pg-app
+                  key: uri
+          # One library per directory, created by the library-dirs init container.
+          volumeMounts:
+            - name: media
+              mountPath: /books/grownups/books
+              subPath: grownups/books
+            - name: media
+              mountPath: /books/grownups/audiobooks
+              subPath: grownups/audiobooks
+            - name: media
+              mountPath: /books/kids/books
+              subPath: kids/books
+            - name: media
+              mountPath: /books/kids/audiobooks
+              subPath: kids/audiobooks
+      volumes:
+        - name: media
+          persistentVolumeClaim:
+            claimName: bookorbit-media

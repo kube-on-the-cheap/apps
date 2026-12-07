@@ -1,7 +1,15 @@
-resource "zitadel_application_oidc" "grimmory" {
+# Grimmory was replaced by BookOrbit on the same hostname with the same
+# callback path, so the existing client is renamed in place and keeps its
+# client ID.
+moved {
+  from = zitadel_application_oidc.grimmory
+  to   = zitadel_application_oidc.bookorbit
+}
+
+resource "zitadel_application_oidc" "bookorbit" {
   project_id = zitadel_project.homelab.id
   org_id     = local.org_id
-  name       = "Grimmory"
+  name       = "BookOrbit"
 
   redirect_uris             = ["https://library.homelab.blacksd.dev/oauth2-callback"]
   post_logout_redirect_uris = ["https://library.homelab.blacksd.dev/"]
@@ -21,8 +29,8 @@ resource "zitadel_application_oidc" "grimmory" {
   clock_skew                  = "0s"
 }
 
-output "grimmory_client_id" {
-  description = "Client ID for the Grimmory OIDC application. Paste into Grimmory Settings → OIDC. Marked sensitive because the Zitadel provider schema flags `client_id` as sensitive; read with `terragrunt output -raw grimmory_client_id`."
-  value       = zitadel_application_oidc.grimmory.client_id
+output "bookorbit_client_id" {
+  description = "Client ID for the BookOrbit OIDC application (public client, PKCE). Paste into BookOrbit Settings → OIDC with no client secret. Marked sensitive because the Zitadel provider schema flags `client_id` as sensitive; read with `terragrunt output -raw bookorbit_client_id`."
+  value       = zitadel_application_oidc.bookorbit.client_id
   sensitive   = true
 }

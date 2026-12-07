@@ -1,13 +1,14 @@
 ---
+# Covers, thumbnails and the upload bucket. Books live on the NAS.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: grimmory-data
-  namespace: grimmory
+  name: bookorbit-data
+  namespace: bookorbit
 spec:
   accessModes:
     - ReadWriteOnce
   storageClassName: openebs-rawfile
   resources:
     requests:
-      storage: 2Gi
+      storage: 5Gi

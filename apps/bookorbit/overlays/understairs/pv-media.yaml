@@ -1,11 +1,13 @@
 ---
+# Same NFS export as arr-media. Only the books/audiobooks subpaths are
+# mounted into the pod (see deployment.patch.yaml).
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: audiobookshelf-media
+  name: bookorbit-media
 spec:
   capacity:
-    storage: 5Gi
+    storage: 2Ti
   accessModes:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
@@ -17,7 +19,7 @@ spec:
     - wsize=1048576
   csi:
     driver: nfs.csi.k8s.io
-    volumeHandle: audiobookshelf-media
+    volumeHandle: bookorbit-media
     volumeAttributes:
       server: nas.homelab.blacksd.dev
-      share: /volume2/apps/audiobookshelf-media
+      share: /volume2/data/media

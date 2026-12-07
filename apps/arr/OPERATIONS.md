@@ -76,9 +76,13 @@ NAS (DSM 7.4, Volume 2 = RAID1 btrfs):
           sonarr/                         (created by Sonarr on first grab)
         incomplete/
       grownups/
+        audiobooks/                       (BookOrbit library)
+        books/                            (BookOrbit library)
         movies/                           (Radarr root folder, .gitkeep sentinel present)
         tv/                               (Sonarr root folder, .gitkeep sentinel present)
       kids/
+        audiobooks/                       (BookOrbit library)
+        books/                            (BookOrbit library)
         movies/                           (Radarr root folder, .gitkeep sentinel present)
         tv/                               (Sonarr root folder, .gitkeep sentinel present)
 
@@ -97,7 +101,7 @@ Everything the *arrs need lives on a single NFS export. Hardlinks between `downl
 
 ### Shared-folder root NFS mounts don't work
 
-DSM's NFS server exports a shared folder but the mount point at the share root (e.g. `nas:/volume2/data`) returns ENOENT to clients. Same shared folder mounted one level deep (e.g. `nas:/volume2/data/media`) works fine. This is a DSM quirk — every working NFS mount in this cluster (`/volume2/apps/audiobookshelf-media`, `/volume2/apps/grimmory`) targets a subdirectory. Never point a new PV at a shared-folder root.
+DSM's NFS server exports a shared folder but the mount point at the share root (e.g. `nas:/volume2/data`) returns ENOENT to clients. Same shared folder mounted one level deep (e.g. `nas:/volume2/data/media`) works fine. This is a DSM quirk — every working NFS mount in this cluster (`arr-media` and `bookorbit-media`, both on `/volume2/data/media`) targets a subdirectory. Never point a new PV at a shared-folder root.
 
 ### Newly-created shared folders can be poisoned by initial failed mounts
 
@@ -239,5 +243,4 @@ If Radarr isn't seeing/importing a completed download:
 - `docs/superpowers/specs/dsm-share-compare.sh` (if present) — the diagnostic script that surfaced the DSM ACL / crossmnt / rmtab problems
 
 Also worth reading before touching NFS/DSM:
-- `../audiobookshelf/overlays/understairs/pv-media.yaml` — the reference NFS PV pattern
-- `../grimmory/README.md` — DSM-side prep documented for that app, same conventions apply here
+- `../bookorbit/README.md` — BookOrbit mounts the books/audiobooks subpaths of the same tree, with the same fsGroup

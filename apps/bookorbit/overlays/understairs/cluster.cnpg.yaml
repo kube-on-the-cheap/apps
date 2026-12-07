@@ -1,0 +1,46 @@
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: bookorbit-pg
+  namespace: bookorbit
+spec:
+  instances: 1
+
+  # Repo standard pin. CNPG's image ships pgvector, which BookOrbit needs
+  # for its HNSW embedding index.
+  imageName: ghcr.io/cloudnative-pg/postgresql:16.2
+
+  storage:
+    storageClass: openebs-rawfile
+    size: 5Gi
+
+  resources:
+    requests:
+      memory: 256Mi
+      cpu: 50m
+    limits:
+      memory: 512Mi
+      cpu: 500m
+
+  bootstrap:
+    initdb:
+      database: bookorbit
+      owner: bookorbit
+      # vector is not a trusted extension, so the non-superuser app role
+      # cannot create it. BookOrbit runs CREATE EXTENSION IF NOT EXISTS for
+      # all four on startup, which is a no-op once they exist.
+      postInitApplicationSQL:
+        - CREATE EXTENSION IF NOT EXISTS "uuid-ossp"
+        - CREATE EXTENSION IF NOT EXISTS pg_trgm
+        - CREATE EXTENSION IF NOT EXISTS unaccent
+        - CREATE EXTENSION IF NOT EXISTS vector
+
+  postgresql:
+    parameters:
+      max_worker_processes: "4"
+      max_parallel_workers: "2"
+      max_replication_slots: "8"
+      max_slot_wal_keep_size: "512MB"
+
+  priorityClassName: system-cluster-critical

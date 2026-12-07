@@ -4,7 +4,7 @@ Media automation stack (Sonarr, Radarr, Prowlarr, Bazarr, Trawl, Seerr) deployed
 
 - **Design spec:** `docs/superpowers/specs/2026-07-26-arr-stack-understairs-design.md`
 - **External access:** `sonarr|radarr|prowlarr|bazarr|seerr.homelab.blacksd.dev`, restricted to LAN (192.168.20.0/24) and Tailscale (100.64.0.0/10)
-- **Media root:** NFS `nas.homelab.blacksd.dev:/volume2/data/media`, mounted at `/media` in Sonarr/Radarr/Bazarr pods. Downloads and library share that tree so imports are hardlinks. The mount targets a subpath of the `data` shared folder because DSM's NFS server refuses to export shared-folder roots directly — same pattern as audiobookshelf mounting `/volume2/apps/audiobookshelf-media`.
+- **Media root:** NFS `nas.homelab.blacksd.dev:/volume2/data/media`, mounted at `/media` in Sonarr/Radarr/Bazarr pods. Downloads and library share that tree so imports are hardlinks. The mount targets a subpath of the `data` shared folder because DSM's NFS server refuses to export shared-folder roots directly. BookOrbit mounts the `books`/`audiobooks` subpaths of the same tree.
 
 ## Prerequisites (one-time)
 

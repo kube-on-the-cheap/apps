@@ -8,7 +8,7 @@ Terraform module for managing the self-hosted Zitadel instance at
 The instance default login policy and Google IdP, human users (from
 `users.sops.yaml`), the `Homelab` project with its roles and per-user
 grants, the `setGroupsClaim` token action, and per-app OIDC clients
-(e.g. `grimmory.tf`). The default organization is discovered via
+(e.g. `bookorbit.tf`). The default organization is discovered via
 `data.zitadel_orgs` and exposed as `local.org_id`.
 
 ## One-time bootstrap
@@ -39,7 +39,7 @@ The Helm chart's setup job creates a machine user `iam-admin` with
 4. `terragrunt apply`. The default login policy is a singleton, so
    "create" overwrites the instance defaults rather than adding a policy.
 5. OIDC client IDs and secrets are new after a redeploy: re-read the
-   outputs (e.g. `terragrunt output -raw grimmory_client_id`) and update
+   outputs (e.g. `terragrunt output -raw bookorbit_client_id`) and update
    the consuming apps.
 
 Keep the `iam-admin` and `iam-admin-pat` secrets: they are the recovery
@@ -112,7 +112,7 @@ terragrunt apply
 ## Adding a new OIDC client
 
 New per-client resources land as sibling `.tf` files inside
-`configs/zitadel/module/` (e.g., `configs/zitadel/module/grimmory.tf`) in their own
+`configs/zitadel/module/` (e.g., `configs/zitadel/module/bookorbit.tf`) in their own
 follow-up specs. Reference `local.org_id` for the org context.
 
 <!-- BEGIN_TF_DOCS -->
@@ -140,7 +140,7 @@ No modules.
 |------|------|
 | [random_password.user_initial](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/password) | resource |
 | [zitadel_action.set_groups_claim](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/action) | resource |
-| [zitadel_application_oidc.grimmory](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/application_oidc) | resource |
+| [zitadel_application_oidc.bookorbit](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/application_oidc) | resource |
 | [zitadel_default_login_policy.default](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/default_login_policy) | resource |
 | [zitadel_human_user.users](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/human_user) | resource |
 | [zitadel_idp_google.google](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/idp_google) | resource |
@@ -173,5 +173,5 @@ No modules.
 
 | Name | Description |
 |------|-------------|
-| <a name="output_grimmory_client_id"></a> [grimmory\_client\_id](#output\_grimmory\_client\_id) | Client ID for the Grimmory OIDC application. Paste into Grimmory Settings → OIDC. Marked sensitive because the Zitadel provider schema flags `client_id` as sensitive; read with `terragrunt output -raw grimmory_client_id`. |
+| <a name="output_bookorbit_client_id"></a> [bookorbit\_client\_id](#output\_bookorbit\_client\_id) | Client ID for the BookOrbit OIDC application (public client, PKCE). Paste into BookOrbit Settings → OIDC with no client secret. Marked sensitive because the Zitadel provider schema flags `client_id` as sensitive; read with `terragrunt output -raw bookorbit_client_id`. |
 <!-- END_TF_DOCS -->
