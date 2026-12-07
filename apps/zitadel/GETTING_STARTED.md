@@ -1,47 +1,16 @@
 # Zitadel Getting Started
 
-## Initial Admin Access
+## Admin Access
 
-Zitadel creates machine users during setup but no human admin with a password. You have two options:
+Zitadel creates machine users during setup but no human admin. Human users
+and Console admin access (`IAM_OWNER`) are managed by Terraform, which
+authenticates with the `iam-admin` key, so no manual API calls are needed:
+list your username under `groups.instance_owners` in
+`configs/zitadel/freeloader/users.sops.yaml` and run `terragrunt apply`.
+See the bootstrap steps in `configs/zitadel/module/README.md`.
 
-### Option A: Create a New Admin User (Recommended)
-
-```bash
-# Get the IAM admin PAT
-PAT=$(kubectl get secret iam-admin-pat -n zitadel -o jsonpath='{.data.pat}' | base64 -d)
-
-# Create human user and grant IAM_OWNER
-USER_ID=$(curl -s -X POST "https://auth.cloud.blacksd.dev/v2/users/human" \
-  -H "Authorization: Bearer $PAT" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "username": "admin",
-    "profile": {"givenName": "Admin", "familyName": "User"},
-    "email": {"email": "admin@cloud.blacksd.dev", "isVerified": true},
-    "password": {"password": "CHANGE_ME_SecurePass123!", "changeRequired": true}
-  }' | jq -r '.userId')
-
-curl -X POST "https://auth.cloud.blacksd.dev/admin/v1/members" \
-  -H "Authorization: Bearer $PAT" \
-  -H "Content-Type: application/json" \
-  -d "{\"userId\": \"$USER_ID\", \"roles\": [\"IAM_OWNER\"]}"
-```
-
-### Option B: Set Password for Default ZITADEL Admin
-
-```bash
-PAT=$(kubectl get secret iam-admin-pat -n zitadel -o jsonpath='{.data.pat}' | base64 -d)
-
-# Find the zitadel-admin user ID
-USER_ID=$(curl -s "https://auth.cloud.blacksd.dev/v2/users?query.userNameQuery.userName=zitadel-admin" \
-  -H "Authorization: Bearer $PAT" | jq -r '.result[0].userId')
-
-# Set password
-curl -X POST "https://auth.cloud.blacksd.dev/v2/users/$USER_ID/password" \
-  -H "Authorization: Bearer $PAT" \
-  -H "Content-Type: application/json" \
-  -d '{"newPassword": {"password": "CHANGE_ME_SecurePass123!", "changeRequired": true}}'
-```
+If the role is removed in the Console, the next `terragrunt apply`
+restores it.
 
 ## Login
 
@@ -49,17 +18,22 @@ Access the console at: https://auth.cloud.blacksd.dev/ui/console/
 
 ## Password Recovery
 
-If you lose access to your admin account:
+If you lose the password of an account that signs in with one, reset it
+with the v2 User API, authenticating with the `iam-admin` machine user's
+PAT:
 
 ```bash
+ZITADEL=https://auth.cloud.blacksd.dev
 PAT=$(kubectl get secret iam-admin-pat -n zitadel -o jsonpath='{.data.pat}' | base64 -d)
 
-# Find user ID by username
-USER_ID=$(curl -s "https://auth.cloud.blacksd.dev/v2/users?queries.userNameQuery.userName=admin" \
-  -H "Authorization: Bearer $PAT" | jq -r '.result[0].userId')
+# Find user ID by username (UserService.ListUsers)
+USER_ID=$(curl -s -X POST "$ZITADEL/v2/users" \
+  -H "Authorization: Bearer $PAT" \
+  -H "Content-Type: application/json" \
+  -d '{"queries": [{"userNameQuery": {"userName": "<username>"}}]}' | jq -r '.result[0].userId')
 
-# Reset password
-curl -X POST "https://auth.cloud.blacksd.dev/v2/users/$USER_ID/password" \
+# Reset password (UserService.SetPassword)
+curl -s -X POST "$ZITADEL/v2/users/$USER_ID/password" \
   -H "Authorization: Bearer $PAT" \
   -H "Content-Type: application/json" \
   -d '{"newPassword": {"password": "NEW_PASSWORD_HERE", "changeRequired": true}}'
@@ -67,12 +41,11 @@ curl -X POST "https://auth.cloud.blacksd.dev/v2/users/$USER_ID/password" \
 
 ## Service Accounts (Do Not Delete)
 
-- **iam-admin**: Machine user for API access and recovery
+- **iam-admin**: Machine user for Terraform, API access and recovery
 - **login-client**: Required by the login UI service
 
 ## References
 
 - [Zitadel Self-Hosting Guide](https://zitadel.com/docs/self-hosting/deploy/overview)
-- [User Management API](https://zitadel.com/docs/apis/resources/user_service_v2/user-service-add-human-user)
-- [IAM Members API](https://zitadel.com/docs/apis/resources/admin_service/admin-service-add-iam-member)
+- [User Service v2](https://zitadel.com/docs/reference/api/user)
 - [Custom Domain Configuration](https://zitadel.com/docs/self-hosting/manage/custom-domain)
