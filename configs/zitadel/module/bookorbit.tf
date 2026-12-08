@@ -11,14 +11,20 @@ resource "zitadel_application_oidc" "bookorbit" {
   org_id     = local.org_id
   name       = "BookOrbit"
 
-  redirect_uris             = ["https://library.homelab.blacksd.dev/oauth2-callback"]
+  # The custom-scheme URI is the BookOrbit iOS app. Zitadel only accepts
+  # custom schemes on NATIVE apps (WEB needs dev_mode), and NATIVE still
+  # serves the browser flow: a public PKCE client either way.
+  redirect_uris = [
+    "https://library.homelab.blacksd.dev/oauth2-callback",
+    "bookorbit://oauth2-callback",
+  ]
   post_logout_redirect_uris = ["https://library.homelab.blacksd.dev/"]
   response_types            = ["OIDC_RESPONSE_TYPE_CODE"]
   grant_types = [
     "OIDC_GRANT_TYPE_AUTHORIZATION_CODE",
     "OIDC_GRANT_TYPE_REFRESH_TOKEN",
   ]
-  app_type                    = "OIDC_APP_TYPE_WEB"
+  app_type                    = "OIDC_APP_TYPE_NATIVE"
   auth_method_type            = "OIDC_AUTH_METHOD_TYPE_NONE"
   version                     = "OIDC_VERSION_1_0"
   access_token_type           = "OIDC_TOKEN_TYPE_BEARER"
