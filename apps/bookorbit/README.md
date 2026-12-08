@@ -65,8 +65,14 @@ be mapped to permissions (for example, upload or metadata editing for
 
 ## OIDC (Zitadel)
 
-The client is `configs/zitadel/module/bookorbit.tf`: a public client with PKCE,
-redirect `https://library.homelab.blacksd.dev/oauth2-callback`.
+The client is `configs/zitadel/module/bookorbit.tf`: a public client with PKCE
+(no client secret). Redirect URIs:
+
+- `https://library.homelab.blacksd.dev/oauth2-callback` (web)
+- `bookorbit://oauth2-callback` (iOS app, untested)
+
+It is a NATIVE app in Zitadel because Zitadel accepts the custom-scheme iOS
+redirect only on NATIVE apps; the browser flow works the same.
 
 Settings → OIDC → Add Provider:
 
