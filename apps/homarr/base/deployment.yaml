@@ -22,6 +22,7 @@ spec:
         app.kubernetes.io/name: homarr
         app.kubernetes.io/component: web
     spec:
+      serviceAccountName: homarr
       containers:
         - name: homarr
           image: ghcr.io/homarr-labs/homarr:v2.16.0
@@ -39,6 +40,10 @@ spec:
               value: "1000"
             - name: PGID
               value: "1000"
+            - name: ENABLE_KUBERNETES
+              value: "true"
+            - name: KUBERNETES_SERVICE_ACCOUNT_NAME
+              value: "homarr"
             # Encrypts integration credentials in the SQLite database.
             # Losing it makes every saved integration secret unreadable.
             - name: SECRET_ENCRYPTION_KEY
