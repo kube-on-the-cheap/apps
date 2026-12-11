@@ -99,6 +99,13 @@ configs:
               assign_scores_to:
                 - trash_id: 72dae194fc92bf828f32cde7744e51a1
                   score: 500
+            # Language: Not Original. The TRaSH profile scores it -10000, which
+            # would reject Italian dubs of non-Italian series.
+            - trash_ids:
+                - ae575f95ab639ba5d15f663bf019e3e8
+              assign_scores_to:
+                - trash_id: 72dae194fc92bf828f32cde7744e51a1
+                  score: 0
 
 extraVolumes:
   - name: custom-formats
