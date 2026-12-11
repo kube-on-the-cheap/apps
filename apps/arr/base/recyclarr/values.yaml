@@ -1,0 +1,131 @@
+# Recyclarr syncs TRaSH Guides quality profiles and custom formats into
+# Radarr and Sonarr. It owns the profiles listed here: edits made in the UI
+# are overwritten on the next sync.
+
+# Recyclarr's own API key (CLI and HTTP API), generated in the overlay.
+apiKey:
+  existingSecret: recyclarr-api-key
+  existingSecretKey: password
+
+# RADARR_API_KEY and SONARR_API_KEY, from the overlay (SOPS).
+envFrom:
+  - secretRef:
+      name: recyclarr-arr-api-keys
+
+env:
+  - name: TZ
+    value: Europe/Rome
+
+settings:
+  content: |
+    server:
+      schedule:
+        cron: "0 4 * * *"
+    # Italian language custom formats; TRaSH has none.
+    resource_providers:
+      - name: local-radarr
+        type: custom-formats
+        path: /config/custom-formats/radarr
+        service: radarr
+      - name: local-sonarr
+        type: custom-formats
+        path: /config/custom-formats/sonarr
+        service: sonarr
+
+# Language policy: prefer Italian, allow any. A release with Italian audio
+# scores +2000, Italian plus the original language another +500, so
+# ITA+ENG > ITA > other. Releases without a language tag parse as Unknown
+# and stay allowed. Language scores outweigh the TRaSH tier scores, so an
+# Italian release later replaces a non-Italian file.
+configs:
+  files:
+    radarr.yml: |
+      radarr:
+        radarr:
+          base_url: http://radarr.arr.svc.cluster.local:7878
+          api_key: !env_var RADARR_API_KEY
+          delete_old_custom_formats: true
+          quality_definition:
+            type: movie
+          quality_profiles:
+            # HD Bluray + WEB: Bluray-1080p, WEB 1080p, Bluray-720p.
+            # No remux, no 2160p.
+            - trash_id: d1d67249d3890e49bc12e275d989a7e9
+              # The guide sets Original, which rejects Italian-only
+              # releases of non-Italian films.
+              language: Any
+              reset_unmatched_scores:
+                enabled: true
+          custom_formats:
+            - trash_ids:
+                - local-language-italian
+              assign_scores_to:
+                - trash_id: d1d67249d3890e49bc12e275d989a7e9
+                  score: 2000
+            - trash_ids:
+                - local-language-italian-plus-original
+              assign_scores_to:
+                - trash_id: d1d67249d3890e49bc12e275d989a7e9
+                  score: 500
+    sonarr.yml: |
+      sonarr:
+        sonarr:
+          base_url: http://sonarr.arr.svc.cluster.local:8989
+          api_key: !env_var SONARR_API_KEY
+          delete_old_custom_formats: true
+          quality_definition:
+            type: series
+          quality_profiles:
+            # WEB-1080p, widened: Italian dubs often exist only as
+            # broadcast (HDTV) or Bluray rips. Highest priority first.
+            - trash_id: 72dae194fc92bf828f32cde7744e51a1
+              reset_unmatched_scores:
+                enabled: true
+              qualities:
+                - name: WEB 1080p
+                  qualities:
+                    - WEBDL-1080p
+                    - WEBRip-1080p
+                - name: Bluray-1080p
+                - name: HDTV-1080p
+          custom_formats:
+            - trash_ids:
+                - local-language-italian
+              assign_scores_to:
+                - trash_id: 72dae194fc92bf828f32cde7744e51a1
+                  score: 2000
+            - trash_ids:
+                - local-language-italian-plus-original
+              assign_scores_to:
+                - trash_id: 72dae194fc92bf828f32cde7744e51a1
+                  score: 500
+
+extraVolumes:
+  - name: custom-formats
+    configMap:
+      name: recyclarr-custom-formats
+      items:
+        - key: radarr-language-italian.json
+          path: radarr/language-italian.json
+        - key: radarr-language-italian-plus-original.json
+          path: radarr/language-italian-plus-original.json
+        - key: sonarr-language-italian.json
+          path: sonarr/language-italian.json
+        - key: sonarr-language-italian-plus-original.json
+          path: sonarr/language-italian-plus-original.json
+extraVolumeMounts:
+  - name: custom-formats
+    mountPath: /config/custom-formats
+    readOnly: true
+
+persistence:
+  state:
+    storageClass: openebs-rawfile
+    size: 1Gi
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    memory: 512Mi

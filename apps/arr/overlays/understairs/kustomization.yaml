@@ -14,3 +14,5 @@ resources:
   - httproute-prowlarr.yaml
   - httproute-bazarr.yaml
   - httproute-seerr.yaml
+  - recyclarr-arr-api-keys.sops.yaml
+  - recyclarr-api-key.externalsecret.yaml

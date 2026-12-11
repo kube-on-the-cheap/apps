@@ -1,0 +1,13 @@
+---
+# Official Recyclarr chart. Chart and app versions match.
+# See https://recyclarr.dev/guide/installation/kubernetes/
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: recyclarr
+  namespace: flux-system
+spec:
+  interval: 24h
+  url: oci://ghcr.io/recyclarr/charts/recyclarr
+  ref:
+    tag: "9.0.0"

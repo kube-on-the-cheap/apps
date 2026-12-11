@@ -14,3 +14,23 @@ resources:
   - trawl/service.yaml
   - seerr/deployment.yaml
   - seerr/service.yaml
+  - recyclarr/ocirepository.yaml
+  - recyclarr/helmrelease.yaml
+configMapGenerator:
+  - name: recyclarr-values
+    namespace: flux-system
+    files:
+      - values.yaml=recyclarr/values.yaml
+  # Mounted by the chart through extraVolumes, which kustomize cannot
+  # rewrite, so no hash suffix. Recyclarr reads the files on each sync.
+  - name: recyclarr-custom-formats
+    namespace: arr
+    options:
+      disableNameSuffixHash: true
+    files:
+      - recyclarr/custom-formats/radarr-language-italian.json
+      - recyclarr/custom-formats/radarr-language-italian-plus-original.json
+      - recyclarr/custom-formats/sonarr-language-italian.json
+      - recyclarr/custom-formats/sonarr-language-italian-plus-original.json
+configurations:
+  - recyclarr/kustomizeconfig.yaml

@@ -1,0 +1,27 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: recyclarr
+  namespace: flux-system
+spec:
+  interval: 30m
+  # The pod turns ready only after the first TRaSH Guides download.
+  timeout: 10m
+  releaseName: recyclarr
+  targetNamespace: arr
+  chartRef:
+    kind: OCIRepository
+    name: recyclarr
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  driftDetection:
+    mode: enabled
+  valuesFrom:
+    - kind: ConfigMap
+      name: recyclarr-values
+      valuesKey: values.yaml

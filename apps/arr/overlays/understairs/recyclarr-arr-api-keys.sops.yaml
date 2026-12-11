@@ -1,0 +1,56 @@
+# Radarr and Sonarr API keys for Recyclarr (from each app's config.xml).
+apiVersion: v1
+kind: Secret
+metadata:
+  name: recyclarr-arr-api-keys
+  namespace: arr
+type: Opaque
+stringData:
+  RADARR_API_KEY: ENC[AES256_GCM,data:uGM6xqeU2CPLxk4bw1Yav5AjXO34XsysKMivOfhv2bo=,iv:d3DWb/NDOfrQ6vx0DksCLg3UMYvIgw+Z8b76ocdSn4A=,tag:klyntdMs478H5OTuM5OsAg==,type:str]
+  SONARR_API_KEY: ENC[AES256_GCM,data:im7tssuJv35e2fWrtpsVdkHz/5mB/rJMQCRhevx4RKE=,iv:VHSdlOs4EqJ0+6aY+e4IlliuNbiJu3FVTp0tr8O1/pY=,tag:n7m61ko8piJ9mBcdcpIYhw==,type:str]
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBMUlMva2piMmFWRHE1c3pk
+        QmRud29ZUThLdDEwM1VybUowOGdGeHpIQjA4CjNIZFd6S0l5Y29ETHU5VGhPQ2NB
+        cUFKT3dGQnMyYURMOEF5UTIyeWYrZmMKLS0tIGg5NXFxUFlPNE1qa3BZWnByT3F0
+        dlZJNDdYSnd5UjFtbE1Gd0o2RWpIaTgKpzFzTurxYjD98UTt6OtgsArZQN1MYDB+
+        U7bmzZsa+q/vslIrKV3/JjBvwJVpPbsI7AUtKrPS808Fo4KGVm79oA==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1rqldalz0wppytnn5qzkms98awx43u2kkea878wslktyu6sjrq35sfzktv4
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSAzKzNzSXNwdDNUaU9PZ2NR
+        bEU0WThJS3ZpeVRUTnZoMk5nQ1FTMjlHQ3pvCll1RXczaitpUm9DT2VYeHVieTFB
+        V1BiSkxNSnhKWGJsNVkvTzhDQkRmTG8KLS0tIGlCekJjbW41Y21xSHdNTVNzSVBM
+        S0xvc0JtT2tLSjloVEdsRFZwQkZqSUUKyox5K1++D21rDpkvJpz91BeGyXTPuo1g
+        0FWSaZ/HnzMiVeOPyAN08+JkG4bY0O4PORgL0PZxEnPpGMRdc4qZ0g==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1k9pgstv92fnq4mpupu2msd9j7zvv96l07ueqfckrv3nwq94t7vzq7typqx
+  encrypted_regex: ^(data|stringData)$
+  lastmodified: "2026-12-11T18:00:28Z"
+  mac: ENC[AES256_GCM,data:HS+GL6wboeOxlgoCxAqy1HX1ZLdj0wVaR/v8C/Kjkid/jrAxkyV8ls7kDTNC00uTmn+9wCXtHoEbI9G3II+XTu7ZmCrFYKm0tzJSk55gI4N1kHWuB/IzcJW7zhRV9dFztrlqVgqi1pE4NZz8/26ZMaOP4k6codNIrNn0c09Oqs8=,iv:IpxrFMfsv1RgJ529jhIhc9vxxyoHN1VXsmeT2liRhs8=,tag:huNxwfG6qDYnUFS+bM+RVw==,type:str]
+  mac_only_encrypted: true
+  pgp:
+    - created_at: "2026-12-11T18:00:28Z"
+      enc: |-
+        -----BEGIN PGP MESSAGE-----
+
+        hQIMA7McDQbiwetaAQ//bXGbYIJuQ2f3A2jH/ck4py7euto/ki94WdIHY61ENzle
+        MyqC5AUno+7zebPPtF7ICE26bzTabBvAGAlLtXlMoZD+YX6okDUgz1FBieExLvy/
+        1wIRcGily9r1Y7+RcVWkoblcYifHSz6NwgxTN+Du85+bgAVHaKD/h6pn/giOy3WC
+        xc2xGNnSoPnXWITTFiSk7ZZ4yuClmI9kPN5BKsMT8ZArlCHi+LXwND5bDNN2v6l0
+        1bZ6OLpiyjUGwT2DaHGZmv0Mr40VjKYr66N8beZMKry8d7ElaXpKAjlVCmK1ll5p
+        umCW/+mA9WygyysLsaoLohMZ5zOWxTGx2zrJR2ilaOCEds9F2UlH3swAp6McpzVT
+        0GNwmdZVcW54q8kDhPXEy79EjCtiVOZjgidv9xzp4lU87GvKy1F+VhItspa2ImHb
+        0nFQfx8hquinvQWls2PNj5RXGthkM0y93SklQ26F8/kQGX/pNHPo+6cxrFiC1YWm
+        ZuBq4Yh/zy4veUFLlXzUOs8UOVLCSiwKkgJM6tiX9j/Nx3u0q6KoDxDilR1YSsVo
+        MM+iz04zJE8i467TS8XEi8ys/h8dX77KKztxtcftMgQSXXa7BqXwzZHmJDOpTNvh
+        SDXXnYCLIJOsfwC+gBma8l61UlnOxZUXM/I5VJlcYrY6JvLxnawVqLIZiHEQBrbS
+        XgGt4UVyUoHxz0G8l4fxLsGGl6r5ToAjzG0TQnOq0b1+g08orXpCSJm8HRo+UmVT
+        rM6b6FYkM9F8STRnl7997rhMfWDY0tl/0vMxTvIv8oJaHJbWeCIabbHgRGvksDg=
+        =uold
+        -----END PGP MESSAGE-----
+      fp: B31C0D06E2C1EB5A
+  version: 3.13.2
