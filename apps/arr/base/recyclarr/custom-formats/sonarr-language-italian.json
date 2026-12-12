@@ -1,6 +1,6 @@
 {
   "trash_id": "local-language-italian",
-  "name": "Language: Italian",
+  "name": "Language: Italian only",
   "includeCustomFormatWhenRenaming": false,
   "specifications": [
     {
@@ -10,6 +10,15 @@
       "required": true,
       "fields": {
         "value": 5
+      }
+    },
+    {
+      "name": "Not Original",
+      "implementation": "LanguageSpecification",
+      "negate": true,
+      "required": true,
+      "fields": {
+        "value": -2
       }
     }
   ]

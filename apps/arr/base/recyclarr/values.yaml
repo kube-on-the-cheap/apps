@@ -32,8 +32,9 @@ settings:
         path: /config/custom-formats/sonarr
         service: sonarr
 
-# Language policy: prefer Italian, allow any. A release with Italian audio
-# scores +2000, Italian plus the original language another +500, so
+# Language policy: prefer Italian, allow any. Italian audio together
+# with the original language (dual audio, or an Italian film) scores 2500,
+# Italian without the original 2000; the two formats are exclusive, so
 # ITA+ENG > ITA > other. Releases without a language tag parse as Unknown
 # and stay allowed. Language scores outweigh the TRaSH tier scores, so an
 # Italian release later replaces a non-Italian file.
@@ -97,7 +98,7 @@ configs:
                 - local-language-italian-plus-original
               assign_scores_to:
                 - trash_id: d1d67249d3890e49bc12e275d989a7e9
-                  score: 500
+                  score: 2500
     sonarr.yml: |
       sonarr:
         sonarr:
@@ -146,7 +147,7 @@ configs:
                 - local-language-italian-plus-original
               assign_scores_to:
                 - trash_id: 72dae194fc92bf828f32cde7744e51a1
-                  score: 500
+                  score: 2500
             # Language: Not Original. The TRaSH profile scores it -10000, which
             # would reject Italian dubs of non-Italian series.
             - trash_ids:

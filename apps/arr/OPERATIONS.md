@@ -81,11 +81,11 @@ Language preference ("prefer Italian, allow any"). TRaSH has no Italian formats,
 
 | Custom format | Spec | Score |
 |---|---|---|
-| Language: Italian (`local-language-italian`) | language Italian | +2000 |
-| Language: Italian + Original (`local-language-italian-plus-original`) | Italian and Original | +500 more |
+| Language: Italian only (`local-language-italian`) | Italian, original language absent | 2000 |
+| Language: Italian + Original (`local-language-italian-plus-original`) | Italian and Original (dual audio, or an Italian film) | 2500 |
 | Language: Not Original (Sonarr, TRaSH `ae575f95ab639ba5d15f663bf019e3e8`) | | 0 (TRaSH default -10000 would reject Italian dubs) |
 
-So dual-audio ITA+ENG (2500) beats Italian only (2000), which beats any tier of a non-Italian release (at most 1800). Releases tagged `ITA-ENG`, `ITA.ENG` or `ITA/ENG` parse as Italian + English; untagged ones parse as Unknown and get no bonus. The Italian scores apply to profiles 7 only.
+The two are exclusive (until 2026-12-12 they stacked as +2000 and +500 more, same totals but confusing in the UI). Dual-audio ITA+ENG (2500) beats Italian only (2000), which beats any tier of a non-Italian release (at most 1800). Releases tagged `ITA-ENG`, `ITA.ENG` or `ITA/ENG` parse as Italian + English; untagged ones parse as Unknown and get no bonus. The Italian scores apply to profiles 7 only.
 
 Profiles 8 (2160p, original audio) add on top of the TRaSH defaults:
 
