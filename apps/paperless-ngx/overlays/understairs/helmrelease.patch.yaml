@@ -9,12 +9,12 @@ spec:
       url: "https://paperless.homelab.blacksd.dev"
     persistence:
       enabled: true
-      storageClass: "openebs-rawfile"
+      storageClass: "openebs-lvm"
       accessMode: ReadWriteOnce
       size: 10Gi
     valkey:
       dataStorage:
-        className: "openebs-rawfile"
+        className: "openebs-lvm"
   postRenderers:
     # PVC is ReadWriteOnce; Recreate strategy prevents two pods holding the
     # same data dir during rollouts (avoids migration_lock contention).

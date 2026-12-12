@@ -10,7 +10,7 @@ spec:
   imageName: ghcr.io/cloudnative-pg/postgresql:16.2
 
   storage:
-    storageClass: openebs-rawfile
+    storageClass: openebs-lvm
     size: 2Gi
 
   resources:

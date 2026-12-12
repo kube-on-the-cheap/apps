@@ -8,7 +8,7 @@ global:
   # and hosted on GHCR. Default image references resolve as
   # ghcr.io/codewithcj/sparkyfitness-{server,frontend}:<tag>.
   imageRegistry: ghcr.io
-  storageClass: openebs-rawfile
+  storageClass: openebs-lvm
 
 # App version pin — chart's Chart.yaml still declares
 # appVersion: v0.16.6.1 but the latest published images are v0.17.3
