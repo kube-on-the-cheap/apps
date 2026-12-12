@@ -13,7 +13,7 @@ For the deploy checklist and post-install wizard steps, see `README.md`. This fi
 ```
 name           = Transmission
 enabled        = true
-host           = nas.homelab.blacksd.dev
+host           = torrents.homelab.internal
 port           = 9091
 category       = radarr
 movieDirectory = (default, uses <download-dir>/<category>)
@@ -22,12 +22,14 @@ movieDirectory = (default, uses <download-dir>/<category>)
 ### Radarr Remote Path Mappings
 
 ```
-host        = nas.homelab.blacksd.dev
+host        = torrents.homelab.internal
 remotePath  = /volume2/data/media/downloads/complete/
 localPath   = /media/downloads/complete/
 ```
 
 Radarr does prefix-match on the mapping. When it queries Transmission and Transmission reports a completed file at `/volume2/data/media/downloads/complete/radarr/<name>.mkv`, Radarr strips the mapped prefix and joins the remainder to arrive at `/media/downloads/complete/radarr/<name>.mkv` inside the pod. So this single mapping covers both category subdirs and top-level completions.
+
+The mapping `host` must match the download client `host` string exactly. Change both together: on 2026-12-12 only the client host was changed, and every completed download stalled in `importPending` with "No files found are eligible for import in /volume2/...".
 
 ### Radarr root folders
 
