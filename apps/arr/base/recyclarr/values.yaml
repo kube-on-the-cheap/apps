@@ -51,6 +51,7 @@ configs:
             # HD Bluray + WEB: Bluray-1080p, WEB 1080p, Bluray-720p.
             # No remux, no 2160p.
             - trash_id: d1d67249d3890e49bc12e275d989a7e9
+              name: 1080p - ITA preferred
               # The guide sets Original, which rejects Italian-only
               # releases of non-Italian films.
               language: Any
@@ -60,6 +61,7 @@ configs:
             # Italian scoring), 2160p preferred, 1080p as fallback until a
             # 2160p release appears.
             - trash_id: 64fb5f9858489bdac2af690e27c8f42f
+              name: 2160p - Original audio
               reset_unmatched_scores:
                 enabled: true
               qualities:
@@ -108,6 +110,7 @@ configs:
             # WEB-1080p, widened: Italian dubs often exist only as
             # broadcast (HDTV) or Bluray rips. Highest priority first.
             - trash_id: 72dae194fc92bf828f32cde7744e51a1
+              name: 1080p - ITA preferred
               reset_unmatched_scores:
                 enabled: true
               qualities:
@@ -121,6 +124,7 @@ configs:
             # only (TRaSH "Language: Not Original" stays at -10000 here),
             # WEB 2160p preferred, WEB 1080p as fallback.
             - trash_id: c4cadd6b35b95f62c3d47a408e53e2f7
+              name: 2160p - Original audio
               reset_unmatched_scores:
                 enabled: true
           custom_formats:

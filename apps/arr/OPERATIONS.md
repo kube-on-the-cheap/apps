@@ -70,12 +70,12 @@ Only the package binaries and config live on the NVMe; every download lands on V
 
 Recyclarr 9.0.0 (official chart `oci://ghcr.io/recyclarr/charts/recyclarr`, HelmRelease `flux-system/recyclarr`, target namespace `arr`) syncs TRaSH Guides quality profiles, custom formats and quality sizes into Radarr and Sonarr. It runs as a server Deployment with a built-in schedule: daily at 04:00 Europe/Rome. Config: `base/recyclarr/values.yaml`; local custom formats: `base/recyclarr/custom-formats/`.
 
-| App | Profile (id) | Qualities, best first | Notes |
+| App | Profile name (id), guide profile | Qualities, best first | Notes |
 |---|---|---|---|
-| Radarr | HD Bluray + WEB (7) | Bluray-1080p, WEB 1080p, Bluray-720p | TRaSH `d1d67249d3890e49bc12e275d989a7e9`; language overridden from Original to Any. No Remux, no 2160p. Cutoff Bluray-1080p |
-| Sonarr | WEB-1080p (7) | WEB 1080p, Bluray-1080p, HDTV-1080p | TRaSH `72dae194fc92bf828f32cde7744e51a1`; Bluray and HDTV added. Cutoff WEB 1080p |
-| Radarr | UHD Bluray + WEB (8) | Bluray-2160p, WEB 2160p, Bluray-1080p, WEB 1080p | TRaSH `64fb5f9858489bdac2af690e27c8f42f`; opt-in per title. 1080p added as fallback. Language Original, no Italian scoring. Cutoff Bluray-2160p |
-| Sonarr | WEB-2160p (Combined) (8) | WEB 2160p, WEB 1080p | TRaSH `c4cadd6b35b95f62c3d47a408e53e2f7`; opt-in per series. "Language: Not Original" stays at -10000 (original audio only), no Italian scoring. Cutoff WEB 2160p |
+| Radarr | 1080p - ITA preferred (7), TRaSH "HD Bluray + WEB" | Bluray-1080p, WEB 1080p, Bluray-720p | TRaSH `d1d67249d3890e49bc12e275d989a7e9`; language overridden from Original to Any. No Remux, no 2160p. Cutoff Bluray-1080p |
+| Sonarr | 1080p - ITA preferred (7), TRaSH "WEB-1080p" | WEB 1080p, Bluray-1080p, HDTV-1080p | TRaSH `72dae194fc92bf828f32cde7744e51a1`; Bluray and HDTV added. Cutoff WEB 1080p |
+| Radarr | 2160p - Original audio (8), TRaSH "UHD Bluray + WEB" | Bluray-2160p, WEB 2160p, Bluray-1080p, WEB 1080p | TRaSH `64fb5f9858489bdac2af690e27c8f42f`; opt-in per title. 1080p added as fallback. Language Original, no Italian scoring. Cutoff Bluray-2160p |
+| Sonarr | 2160p - Original audio (8), TRaSH "WEB-2160p (Combined)" | WEB 2160p, WEB 1080p | TRaSH `c4cadd6b35b95f62c3d47a408e53e2f7`; opt-in per series. "Language: Not Original" stays at -10000 (original audio only), no Italian scoring. Cutoff WEB 2160p |
 
 Language preference ("prefer Italian, allow any"). TRaSH has no Italian formats, so two local ones exist in both apps:
 
