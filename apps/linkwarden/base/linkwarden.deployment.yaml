@@ -29,7 +29,6 @@ spec:
             - -c
             - |
               until nc -z linkwarden-pg-rw 5432; do echo "waiting for linkwarden-pg-rw:5432..."; sleep 2; done
-              until nc -z meilisearch 7700; do echo "waiting for meilisearch:7700..."; sleep 2; done
               echo "all deps up"
           resources:
             requests:
@@ -61,8 +60,6 @@ spec:
             # advertises /api/auth/callback/oidc, which 404s.
             - name: NEXTAUTH_URL
               value: "https://bookmarks.homelab.blacksd.dev/api/v1/auth"
-            - name: MEILI_HOST
-              value: "http://meilisearch:7700"
             # STORAGE_FOLDER is intentionally unset. It defaults to a
             # relative path under WORKDIR (/data), and the archives live
             # inside the PVC mounted at /data/data — see volumeMounts below.
@@ -82,11 +79,6 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: linkwarden-nextauth-secret
-                  key: password
-            - name: MEILI_MASTER_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: linkwarden-meili-master-key
                   key: password
             - name: DATABASE_URL
               valueFrom:

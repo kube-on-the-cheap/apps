@@ -3,7 +3,6 @@ kind: Kustomization
 resources:
   - ../../base
   - pvc-data.yaml
-  - pvc-meilisearch.yaml
   - cluster.cnpg.yaml
   - secrets.externalsecret.yaml
   - secrets.sops.yaml

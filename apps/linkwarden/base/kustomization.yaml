@@ -3,5 +3,4 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - services.yaml
-  - meilisearch.deployment.yaml
   - linkwarden.deployment.yaml
