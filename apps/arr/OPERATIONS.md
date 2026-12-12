@@ -64,6 +64,40 @@ port-forwarding-enabled = false (static dst-nat for 51413 on the edge router)
 
 Only the package binaries and config live on the NVMe; every download lands on Volume 2 next to the library. See "Shared group: synocommunity" below for how Transmission and the pods share write access.
 
+## Quality profiles (Recyclarr)
+
+Recyclarr 9.0.0 (official chart `oci://ghcr.io/recyclarr/charts/recyclarr`, HelmRelease `flux-system/recyclarr`, target namespace `arr`) syncs TRaSH Guides quality profiles, custom formats and quality sizes into Radarr and Sonarr. It runs as a server Deployment with a built-in schedule: daily at 04:00 Europe/Rome. Config: `base/recyclarr/values.yaml`; local custom formats: `base/recyclarr/custom-formats/`.
+
+| App | Profile (id) | Qualities, best first | Notes |
+|---|---|---|---|
+| Radarr | HD Bluray + WEB (7) | Bluray-1080p, WEB 1080p, Bluray-720p | TRaSH `d1d67249d3890e49bc12e275d989a7e9`; language overridden from Original to Any. No Remux, no 2160p. Cutoff Bluray-1080p |
+| Sonarr | WEB-1080p (7) | WEB 1080p, Bluray-1080p, HDTV-1080p | TRaSH `72dae194fc92bf828f32cde7744e51a1`; Bluray and HDTV added. Cutoff WEB 1080p |
+
+Language preference ("prefer Italian, allow any"). TRaSH has no Italian formats, so two local ones exist in both apps:
+
+| Custom format | Spec | Score |
+|---|---|---|
+| Language: Italian (`local-language-italian`) | language Italian | +2000 |
+| Language: Italian + Original (`local-language-italian-plus-original`) | Italian and Original | +500 more |
+| Language: Not Original (Sonarr, TRaSH `ae575f95ab639ba5d15f663bf019e3e8`) | | 0 (TRaSH default -10000 would reject Italian dubs) |
+
+So dual-audio ITA+ENG (2500) beats Italian only (2000), which beats any tier of a non-Italian release (at most 1800). Releases tagged `ITA-ENG`, `ITA.ENG` or `ITA/ENG` parse as Italian + English; untagged ones parse as Unknown and get no bonus.
+
+Operations:
+
+```bash
+# Dry run: the CLI talks to the in-pod server; details are in the JSON job result
+kubectl -n arr exec deploy/recyclarr -- recyclarr sync --preview
+kubectl -n arr exec deploy/recyclarr -- recyclarr sync --preview --log verbose   # full diff in "HTTP response body"
+# Real sync, one app or both
+kubectl -n arr exec deploy/recyclarr -- recyclarr sync [radarr|sonarr]
+```
+
+- Recyclarr does not assign profiles to existing or new titles. On 2026-12-11/12 all movies (391) and series (29) were moved to profile 7 with `PUT /api/v3/movie/editor` and `PUT /api/v3/series/editor`. Pick profile 7 when adding titles by hand, and in Seerr once it is connected.
+- `reset_unmatched_scores` and `delete_old_custom_formats` are on: custom formats and scores edited in the UI are overwritten on the next sync. Change them in `values.yaml`.
+- Secrets: `recyclarr-arr-api-keys` (SOPS, `overlays/understairs/`, keys `RADARR_API_KEY`, `SONARR_API_KEY`, read with `!env_var`) and `recyclarr-api-key` (External Secrets Password generator, the server's own API key). If the Radarr or Sonarr API key is rotated, re-encrypt the SOPS file.
+- A sync that fails with `401` means the API key in the secret does not match. If the secret value starts with `ENC[AES256_GCM`, Flux applied it without decryption: the `arr` Kustomization (`clusters/understairs/arr.yaml`) must have `decryption.provider: sops`.
+
 ## Filesystem layout (authoritative)
 
 ```
