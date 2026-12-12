@@ -72,6 +72,8 @@ Recyclarr 9.0.0 (official chart `oci://ghcr.io/recyclarr/charts/recyclarr`, Helm
 |---|---|---|---|
 | Radarr | HD Bluray + WEB (7) | Bluray-1080p, WEB 1080p, Bluray-720p | TRaSH `d1d67249d3890e49bc12e275d989a7e9`; language overridden from Original to Any. No Remux, no 2160p. Cutoff Bluray-1080p |
 | Sonarr | WEB-1080p (7) | WEB 1080p, Bluray-1080p, HDTV-1080p | TRaSH `72dae194fc92bf828f32cde7744e51a1`; Bluray and HDTV added. Cutoff WEB 1080p |
+| Radarr | UHD Bluray + WEB (8) | Bluray-2160p, WEB 2160p, Bluray-1080p, WEB 1080p | TRaSH `64fb5f9858489bdac2af690e27c8f42f`; opt-in per title. 1080p added as fallback. Language Original, no Italian scoring. Cutoff Bluray-2160p |
+| Sonarr | WEB-2160p (Combined) (8) | WEB 2160p, WEB 1080p | TRaSH `c4cadd6b35b95f62c3d47a408e53e2f7`; opt-in per series. "Language: Not Original" stays at -10000 (original audio only), no Italian scoring. Cutoff WEB 2160p |
 
 Language preference ("prefer Italian, allow any"). TRaSH has no Italian formats, so two local ones exist in both apps:
 
@@ -81,7 +83,16 @@ Language preference ("prefer Italian, allow any"). TRaSH has no Italian formats,
 | Language: Italian + Original (`local-language-italian-plus-original`) | Italian and Original | +500 more |
 | Language: Not Original (Sonarr, TRaSH `ae575f95ab639ba5d15f663bf019e3e8`) | | 0 (TRaSH default -10000 would reject Italian dubs) |
 
-So dual-audio ITA+ENG (2500) beats Italian only (2000), which beats any tier of a non-Italian release (at most 1800). Releases tagged `ITA-ENG`, `ITA.ENG` or `ITA/ENG` parse as Italian + English; untagged ones parse as Unknown and get no bonus.
+So dual-audio ITA+ENG (2500) beats Italian only (2000), which beats any tier of a non-Italian release (at most 1800). Releases tagged `ITA-ENG`, `ITA.ENG` or `ITA/ENG` parse as Italian + English; untagged ones parse as Unknown and get no bonus. The Italian scores apply to profiles 7 only.
+
+Profiles 8 (2160p, original audio) add on top of the TRaSH defaults:
+
+| Custom format | Score | Why |
+|---|---|---|
+| x265 (Radarr `9170d55c319f4fe40da8711ba9d8050d`, Sonarr `c9eafd50846d299b862ca9bb6ea91950`) | +100 | Tie-breaker over x264/VP9 at 2160p; nearly all 2160p releases are HEVC already, AV1 is in TRaSH's Unwanted |
+| DV (w/o HDR fallback) (Radarr `923b6abef9b17f937fab56cfcf89e1f1`, Sonarr `9b27ab6498ec0f31a3353992e19434ca`) | -10000 | Not in TRaSH defaults; DV-only files show wrong colours on non-DV clients and when Jellyfin tone-maps |
+
+The TRaSH Golden Rule UHD default (`x265 (no HDR/DV)` -10000) rejects SDR x265 below 2160p, so the 1080p fallback prefers x264 or HDR encodes. English subtitles cannot be required in the *arrs: streaming 2160p releases usually carry them; otherwise Bazarr (not configured yet).
 
 Operations:
 
@@ -93,7 +104,7 @@ kubectl -n arr exec deploy/recyclarr -- recyclarr sync --preview --log verbose  
 kubectl -n arr exec deploy/recyclarr -- recyclarr sync [radarr|sonarr]
 ```
 
-- Recyclarr does not assign profiles to existing or new titles. On 2026-12-11/12 all movies (391) and series (29) were moved to profile 7 with `PUT /api/v3/movie/editor` and `PUT /api/v3/series/editor`. Pick profile 7 when adding titles by hand, and in Seerr once it is connected.
+- Recyclarr does not assign profiles to existing or new titles. On 2026-12-11/12 all movies (391) and series (29) were moved to profile 7 with `PUT /api/v3/movie/editor` and `PUT /api/v3/series/editor`. Pick profile 7 when adding titles by hand; Seerr defaults to it. For 2160p, pick profile 8 in Seerr's advanced request options, or switch an existing title to profile 8 in Radarr/Sonarr and run a search (changing the profile does not search).
 - `reset_unmatched_scores` and `delete_old_custom_formats` are on: custom formats and scores edited in the UI are overwritten on the next sync. Change them in `values.yaml`.
 - Secrets: `recyclarr-arr-api-keys` (SOPS, `overlays/understairs/`, keys `RADARR_API_KEY`, `SONARR_API_KEY`, read with `!env_var`) and `recyclarr-api-key` (External Secrets Password generator, the server's own API key). If the Radarr or Sonarr API key is rotated, re-encrypt the SOPS file.
 - A sync that fails with `401` means the API key in the secret does not match. If the secret value starts with `ENC[AES256_GCM`, Flux applied it without decryption: the `arr` Kustomization (`clusters/understairs/arr.yaml`) must have `decryption.provider: sops`.
