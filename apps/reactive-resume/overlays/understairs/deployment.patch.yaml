@@ -7,7 +7,7 @@ spec:
   template:
     spec:
       # The upstream image runs as USER `node` (uid/gid 1000). Fresh
-      # openebs-rawfile PVCs come up owned by root:root, so the app
+      # openebs-lvm PVCs come up owned by root:root, so the app
       # crashes on startup with `EACCES: permission denied,
       # access '/app/data'`. Setting fsGroup makes the kubelet chown
       # the mounted volume to gid 1000 on attach and adds SGID so new

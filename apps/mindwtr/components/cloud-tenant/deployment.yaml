@@ -130,7 +130,7 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: openebs-rawfile
+  storageClassName: openebs-lvm
   resources:
     requests:
       storage: 2Gi

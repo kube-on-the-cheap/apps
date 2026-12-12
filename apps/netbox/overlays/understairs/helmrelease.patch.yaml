@@ -35,7 +35,7 @@ spec:
       existingSecretKey: password
 
     persistence:
-      storageClass: openebs-rawfile
+      storageClass: openebs-lvm
       size: 5Gi
 
     resources:
@@ -48,7 +48,7 @@ spec:
 
     # Pin all NetBox pods (web, worker, housekeeping CronJob) to the
     # amd64 mini-PC. Same escape hatch as Open WebUI / Linkwarden.
-    # openebs-rawfile is node-local so this doesn't restrict scheduling
+    # openebs-lvm only provisions on minipc1, so this doesn't restrict scheduling
     # any further than reality already does.
     nodeSelector:
       kubernetes.io/hostname: minipc1

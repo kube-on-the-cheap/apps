@@ -135,10 +135,5 @@ spec:
                   periodSeconds: 10
                   failureThreshold: 3
 
-        # No node pin — openebs-rawfile capacity on minipc1 is nearly
-        # exhausted (only ~4 GiB free in the pool as of this rollout);
-        # scheduler picks pi1 for the 5 GiB data PVC. The 5-minute
-        # startup probe above absorbs the arm64 first-boot migration
-        # runtime that stalled SparkyFitness before it had a startup
-        # probe. If pi1's rawfile pool also fills up, either free
-        # capacity or move Mealie to NFS-backed storage.
+        # No node pin needed: openebs-lvm only provisions on minipc1,
+        # so the data PVC already binds the pod there.

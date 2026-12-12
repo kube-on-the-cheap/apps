@@ -5,7 +5,7 @@
 
 controllers:
   main:
-    # RWO PVC on openebs-rawfile — RollingUpdate would deadlock on the
+    # RWO PVC on openebs-lvm — RollingUpdate would deadlock on the
     # volume attachment. bjw-s common lib takes `strategy` as a bare
     # string (not a {type: X} map like k8s Deployment.spec.strategy).
     strategy: Recreate
@@ -44,10 +44,10 @@ cluster:
 persistence:
   data:
     # Chart default is 10 Gi; 5 Gi is plenty for a family recipe
-    # library (recipe images are a few hundred KB each). openebs-rawfile
+    # library (recipe images are a few hundred KB each). openebs-lvm
     # matches every other app-owned PVC on understairs.
     size: 5Gi
-    storageClass: openebs-rawfile
+    storageClass: openebs-lvm
 
 # HTTPRoute is managed by the overlay so hostname stays cluster-scoped.
 ingress:

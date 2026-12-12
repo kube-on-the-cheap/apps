@@ -18,7 +18,7 @@ spec:
       # 3. The Pi in this cluster also serves as control plane
       #    workload target; keeping heavy user-facing apps off it
       #    reduces the blast radius of a resource spike.
-      # `openebs-rawfile` is node-local storage anyway, so this
+      # `openebs-lvm` only provisions on minipc1 anyway, so this
       # constraint doesn't restrict us any further than reality
       # already does.
       nodeSelector:

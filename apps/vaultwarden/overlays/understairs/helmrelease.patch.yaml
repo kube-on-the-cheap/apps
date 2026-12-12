@@ -10,7 +10,7 @@ spec:
       data:
         name: "vaultwarden-data"
         size: "2Gi"
-        class: "openebs-rawfile"
+        class: "openebs-lvm"
         path: "/data"
         keepPvc: true
         accessMode: "ReadWriteOnce"

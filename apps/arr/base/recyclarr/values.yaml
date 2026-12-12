@@ -176,7 +176,7 @@ extraVolumeMounts:
 
 persistence:
   state:
-    storageClass: openebs-rawfile
+    storageClass: openebs-lvm
     size: 1Gi
 
 resources:

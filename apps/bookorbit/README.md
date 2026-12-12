@@ -6,7 +6,7 @@ restricted to LAN (192.168.20.0/24) and Tailscale (100.64.0.0/10).
 
 - **Database:** CNPG cluster `bookorbit-pg` (PostgreSQL 16 with `uuid-ossp`,
   `pg_trgm`, `unaccent` and `vector` created at bootstrap).
-- **App data:** `bookorbit-data` (openebs-rawfile) at `/data`: covers and the
+- **App data:** `bookorbit-data` (openebs-lvm) at `/data`: covers and the
   upload bucket.
 - **Books:** NFS `nas.homelab.blacksd.dev:/volume2/data/media`, the same tree as
   the arr stack. Only these subpaths are mounted:

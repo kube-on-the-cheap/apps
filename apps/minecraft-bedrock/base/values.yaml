@@ -21,7 +21,7 @@ minecraftServer:
   cheats: true
 
 persistence:
-  storageClass: openebs-rawfile
+  storageClass: openebs-lvm
   dataDir:
     enabled: true
     Size: 5Gi
