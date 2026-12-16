@@ -9,6 +9,13 @@ behind-proxy: true
 # Access control
 # auth-users and auth-tokens come from NTFY_AUTH_USERS / NTFY_AUTH_TOKENS.
 auth-default-access: "deny-all"
+# Every user named here must be provisioned in NTFY_AUTH_USERS. Publishers
+# can only write to their own topics; the personal user reads them all.
+auth-access:
+  - "haos:haos-*:wo"
+  - "nas:nas-*:wo"
+  - "understairs:k8s-*:wo"
+  - "marco:*:ro"
 enable-login: true
 require-login: true
 
@@ -16,7 +23,7 @@ require-login: true
 cache-duration: "3d"
 
 # Web push (private key comes from NTFY_WEB_PUSH_PRIVATE_KEY)
-web-push-public-key: "BKR8IgedTtS39xxYIlzGt70JTRPnIctP_S5MmaHJDB7qiVqXZYFprXwAnFT4hOCtufoq5NqUHNo7FpWb639pAKw"
+web-push-public-key: "BDFNYh9YyEB6wsH2Orw_Ut-6FXfA8ylLp1TVXtahwVS19ZuFRKLZSyGQJm_as9AESADLJXIE8fHAtzztqf_l3XQ"
 web-push-email-address: "notifications@cloud.blacksd.dev"
 
 # Email notifications (outgoing) via Oracle Email Delivery
