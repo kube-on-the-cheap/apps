@@ -1,0 +1,37 @@
+---
+# No barman backups: messages expire after 3 days, and users, tokens and
+# access rules are provisioned from configuration on every start. Losing
+# the database only drops cached messages and web push subscriptions.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: ntfy-pg
+  namespace: ntfy
+spec:
+  instances: 1
+
+  imageName: ghcr.io/cloudnative-pg/postgresql:16.2
+
+  storage:
+    storageClass: openebs-lvm
+    size: 2Gi
+
+  resources:
+    requests:
+      memory: 128Mi
+      cpu: 50m
+    limits:
+      memory: 256Mi
+      cpu: 250m
+
+  bootstrap:
+    initdb:
+      database: ntfy
+      owner: ntfy
+
+  postgresql:
+    parameters:
+      max_worker_processes: "4"
+      max_parallel_workers: "2"
+      max_replication_slots: "8"
+      max_slot_wal_keep_size: "512MB"

@@ -1,0 +1,32 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ntfy
+  namespace: ntfy
+spec:
+  template:
+    spec:
+      containers:
+        - name: ntfy
+          envFrom:
+            # NTFY_AUTH_USERS, NTFY_AUTH_TOKENS, NTFY_WEB_PUSH_PRIVATE_KEY
+            - secretRef:
+                name: ntfy-secrets
+          env:
+            # ntfy accepts the postgresql:// scheme of CNPG's uri key.
+            - name: NTFY_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: ntfy-pg-app
+                  key: uri
+            - name: NTFY_SMTP_SENDER_USER
+              valueFrom:
+                secretKeyRef:
+                  name: email-credentials
+                  key: username
+            - name: NTFY_SMTP_SENDER_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: email-credentials
+                  key: password
