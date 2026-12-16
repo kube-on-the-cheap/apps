@@ -1,0 +1,26 @@
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: ntfy
+  namespace: ntfy
+spec:
+  parentRefs:
+    - name: external
+      namespace: envoy-gateway-system
+      sectionName: https
+  hostnames:
+    - notifications.cloud.blacksd.dev
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: ntfy
+          port: 80
+      # Subscriptions are long-lived HTTP streams (JSON/SSE) and
+      # long-polls; Envoy's default 15s route timeout would cut them.
+      # ntfy sends a keepalive every 45s, well under the idle timeouts.
+      timeouts:
+        request: "0s"

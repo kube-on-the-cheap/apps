@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+  - cluster.cnpg.yaml
+  - email-credentials.externalsecret.yaml
+  - secrets.sops.yaml
+  - httproute.yaml
+configMapGenerator:
+  - name: ntfy-config
+    namespace: ntfy
+    files:
+      - server.yml
+patches:
+  - path: deployment.patch.yaml
+    target:
+      kind: Deployment
+      name: ntfy

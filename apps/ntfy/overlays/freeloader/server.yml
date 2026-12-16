@@ -1,0 +1,25 @@
+# Non-secret ntfy settings. Secrets and connection strings are injected as
+# NTFY_* environment variables (see deployment.patch.yaml), which override
+# the values in this file.
+
+# Server
+base-url: "https://notifications.cloud.blacksd.dev"
+behind-proxy: true
+
+# Access control
+# auth-users and auth-tokens come from NTFY_AUTH_USERS / NTFY_AUTH_TOKENS.
+auth-default-access: "deny-all"
+enable-login: true
+require-login: true
+
+# Message cache (stored in PostgreSQL, see NTFY_DATABASE_URL)
+cache-duration: "3d"
+
+# Web push (private key comes from NTFY_WEB_PUSH_PRIVATE_KEY)
+web-push-public-key: "BKR8IgedTtS39xxYIlzGt70JTRPnIctP_S5MmaHJDB7qiVqXZYFprXwAnFT4hOCtufoq5NqUHNo7FpWb639pAKw"
+web-push-email-address: "notifications@cloud.blacksd.dev"
+
+# Email notifications (outgoing) via Oracle Email Delivery
+# Credentials come from NTFY_SMTP_SENDER_USER / NTFY_SMTP_SENDER_PASS.
+smtp-sender-addr: "smtp.email.eu-frankfurt-1.oci.oraclecloud.com:587"
+smtp-sender-from: "do-not-reply@mail.cloud.blacksd.dev"
