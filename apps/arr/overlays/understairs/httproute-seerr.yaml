@@ -8,8 +8,11 @@ spec:
   parentRefs:
     - name: external
       namespace: envoy-gateway-system
+    - name: internal
+      namespace: envoy-gateway-system
   hostnames:
     - seerr.homelab.blacksd.dev
+    - seerr.homelab.internal
   rules:
     - matches:
         - path:
