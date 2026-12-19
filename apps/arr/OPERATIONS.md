@@ -66,6 +66,22 @@ port-forwarding-enabled = false (static dst-nat for 51413 on the edge router)
 
 Only the package binaries and config live on the NVMe; every download lands on Volume 2 next to the library. See "Shared group: synocommunity" below for how Transmission and the pods share write access.
 
+### ntfy notifications
+
+All apps publish to topic `k8s-arr` with the `understairs` token (setup in README step 9).
+
+```
+Sonarr   = On Import Complete, On Upgrade, On Health Issue (errors only), On Health Restored,
+           On Application Update, On Manual Interaction Required
+Radarr   = On Import (Radarr has no Import Complete event), plus the same five as Sonarr
+Prowlarr = On Health Issue (errors only), On Health Restored, On Application Update
+Bazarr   = subtitle downloads (Bazarr has no per-event selection)
+Seerr    = Request Pending Approval, Request Automatically Approved, Request Available,
+           Request Processing Failed, Issue Reported (types bitmask 410)
+```
+
+On Grab is off everywhere: it fires for every release sent to Transmission, including ones that later fail.
+
 ## Quality profiles (Recyclarr)
 
 Recyclarr 9.0.0 (official chart `oci://ghcr.io/recyclarr/charts/recyclarr`, HelmRelease `flux-system/recyclarr`, target namespace `arr`) syncs TRaSH Guides quality profiles, custom formats and quality sizes into Radarr and Sonarr. It runs as a server Deployment with a built-in schedule: daily at 04:00 Europe/Rome. Config: `base/recyclarr/values.yaml`; local custom formats: `base/recyclarr/custom-formats/`.
