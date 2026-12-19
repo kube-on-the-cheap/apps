@@ -141,6 +141,7 @@ No modules.
 | [random_password.user_initial](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/password) | resource |
 | [zitadel_action.set_groups_claim](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/action) | resource |
 | [zitadel_application_oidc.bookorbit](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/application_oidc) | resource |
+| [zitadel_application_oidc.netbox](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/application_oidc) | resource |
 | [zitadel_default_login_policy.default](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/default_login_policy) | resource |
 | [zitadel_human_user.users](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/human_user) | resource |
 | [zitadel_idp_google.google](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/idp_google) | resource |
@@ -174,4 +175,6 @@ No modules.
 | Name | Description |
 |------|-------------|
 | <a name="output_bookorbit_client_id"></a> [bookorbit\_client\_id](#output\_bookorbit\_client\_id) | Client ID for the BookOrbit OIDC application (public client, PKCE). Paste into BookOrbit Settings → OIDC with no client secret. Marked sensitive because the Zitadel provider schema flags `client_id` as sensitive; read with `terragrunt output -raw bookorbit_client_id`. |
+| <a name="output_netbox_client_id"></a> [netbox\_client\_id](#output\_netbox\_client\_id) | Client ID for the NetBox OIDC application. Goes into SOCIAL\_AUTH\_OIDC\_KEY in apps/netbox/overlays/understairs/secrets.sops.yaml; read with `terragrunt output -raw netbox_client_id`. |
+| <a name="output_netbox_client_secret"></a> [netbox\_client\_secret](#output\_netbox\_client\_secret) | Client secret for the NetBox OIDC application. Goes into SOCIAL\_AUTH\_OIDC\_SECRET in apps/netbox/overlays/understairs/secrets.sops.yaml; read with `terragrunt output -raw netbox_client_secret`. |
 <!-- END_TF_DOCS -->
