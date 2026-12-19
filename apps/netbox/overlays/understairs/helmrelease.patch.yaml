@@ -92,7 +92,7 @@ spec:
       - values:
           REMOTE_AUTH_ENABLED: true
           REMOTE_AUTH_BACKEND: social_core.backends.open_id_connect.OpenIdConnectAuth
-          SOCIAL_AUTH_OIDC_OIDC_ENDPOINT: https://auth.cloud.blacksd.tech/application/o/netbox
+          SOCIAL_AUTH_OIDC_OIDC_ENDPOINT: https://auth.cloud.blacksd.dev
           # Standard scopes; NO `groups` since we don't sync roles.
           SOCIAL_AUTH_OIDC_SCOPE:
             - openid
