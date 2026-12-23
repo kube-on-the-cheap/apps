@@ -25,7 +25,7 @@ spec:
         kubernetes.io/hostname: minipc1
       containers:
         - name: trawl
-          image: ghcr.io/germondai/trawl@sha256:728216a6a5e9654e3235bfa614c71e3847fe5826d3032fa2bca8083719ab355e
+          image: ghcr.io/germondai/trawl@sha256:75f2a84f57b366666cfa27b641927308312c8348f7b7531ca17cfe7c20e0f6d9
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
