@@ -61,6 +61,11 @@ spec:
           startupProbe:
             httpGet:
               path: /ping
+              httpHeaders:
+                # Allowed Hosts rejects the pod IP the kubelet sends by default;
+                # localhost is always accepted.
+                - name: Host
+                  value: localhost
               port: http
             initialDelaySeconds: 15
             periodSeconds: 10
@@ -69,6 +74,9 @@ spec:
           livenessProbe:
             httpGet:
               path: /ping
+              httpHeaders:
+                - name: Host
+                  value: localhost
               port: http
             periodSeconds: 30
             failureThreshold: 3
@@ -76,6 +84,9 @@ spec:
           readinessProbe:
             httpGet:
               path: /ping
+              httpHeaders:
+                - name: Host
+                  value: localhost
               port: http
             periodSeconds: 10
             failureThreshold: 3
