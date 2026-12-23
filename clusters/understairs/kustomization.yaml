@@ -4,6 +4,7 @@ resources:
   - arr.yaml
   - bookorbit.yaml
   - homarr.yaml
+  - jellystat.yaml
   - linkwarden.yaml
   - netbox.yaml
   - open-webui.yaml
