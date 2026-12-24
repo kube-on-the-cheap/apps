@@ -48,6 +48,14 @@ configs:
           delete_old_custom_formats: true
           quality_definition:
             type: movie
+          # Jellyfin naming with the TMDB ID in the folder, so Jellyfin
+          # matches the exact movie. Applies to new imports; existing
+          # folders are renamed only through Radarr's Rename/Organize.
+          media_naming:
+            folder: jellyfin-tmdb
+            movie:
+              rename: true
+              standard: jellyfin-tmdb
           quality_profiles:
             # HD Bluray + WEB: Bluray-1080p, WEB 1080p, Bluray-720p.
             # No remux, no 2160p.
