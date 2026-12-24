@@ -115,6 +115,17 @@ configs:
           delete_old_custom_formats: true
           quality_definition:
             type: series
+          # Jellyfin naming with the TVDB ID in the series folder; season
+          # folders "Season 01". Applies to new imports; existing series
+          # are renamed only through Sonarr's Rename/Organize.
+          media_naming:
+            series: jellyfin-tvdb
+            season: default
+            episodes:
+              rename: true
+              standard: default
+              daily: default
+              anime: default
           quality_profiles:
             # WEB-1080p, widened: Italian dubs often exist only as
             # broadcast (HDTV) or Bluray rips. Highest priority first.
