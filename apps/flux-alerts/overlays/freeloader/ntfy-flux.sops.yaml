@@ -1,0 +1,54 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ntfy-flux
+  namespace: flux-system
+type: Opaque
+stringData:
+  headers: ENC[AES256_GCM,data:NZeedgFK0NKN/DgXUyoHO/8Xh+4jtKgtio7B+6rCc8u5qLJETDQ5eH37AHEiCvAFsUHvR/q8,iv:p+Re9LylKVLEYeA7QVrl2BLzWLI37zlxkpO24p1NFOs=,tag:36VCaLJgI9zxcPWm31Vw9w==,type:str]
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBRVzZWVlFUVVgrMjA4cVBT
+        K09Dd0F3dWl3aytNWWFUTUVWelF0dUJGblUwCko5Z0k0alNkM2o5RFExL2FicWQr
+        Vy9DbXBpVmZSNldjYlg5R08reUh4OFUKLS0tIDdRSDhtbURtdzBjY29WWlpSaklN
+        RGFXWjEvaDNlREhJTjBIMW1CZFJLU3MKBPSHPQ4kH31By3Dn8HHQk+cS/kGno3d/
+        xboA/XI/+QDtPWB4hb/2g4ZUWDPBWtNOXTBhqMeVSwdn+/vWqh8noA==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1se6vrwdg3dvwkdg9ysgvsgd30cqxvm007sv4mn0tygjym854g48sllcx9f
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB1YWtRZWlXTVV6MnJReEdG
+        bjZ4d1pUWWlibWp2Z09IQTZ2d01jY3paT0hnCnR1U1VWbWNWWFMxN29meFUvUU1F
+        aEFSVUoyZ244M0U1ZXVxYVFUU1NCNGMKLS0tIFREUThPaEE5MXUyY0N4bGd1Z29u
+        QUxYS21zT1E3c3RSelB2VlB3ZkEwM2MKcj43Tum9AB17NVgl8RBweHlZ+yDBaD9U
+        PvzCeucOI8Ltc1KlSe6WZBq/3UtxThaL1papBJ51lSFgUfque+ldcQ==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1k9pgstv92fnq4mpupu2msd9j7zvv96l07ueqfckrv3nwq94t7vzq7typqx
+  encrypted_regex: ^(data|stringData)$
+  lastmodified: "2026-12-20T19:08:48Z"
+  mac: ENC[AES256_GCM,data:z4baFoOR6pVIcxnyGhgmZgiTWKRgkd6KdVq9UC7aaTz3mKeCm/KppfuK5laFpPHpqrpkoMHIQaNPfsp+efcSVboUaUaoYfXB24B8IweQhmblOyxzwjsUxA2y+efh1sVYxqVLm/fbNAeXiktSXXMe3kdNeQLPT4/MssWB5aAqeC8=,iv:A3CdLBL4LstDrQHSXahiKP7CFTTKBBgCtYLQe52LpYM=,tag:EvyZs/ho7vVPK7nFr8l+pA==,type:str]
+  mac_only_encrypted: true
+  pgp:
+    - created_at: "2026-12-20T19:08:48Z"
+      enc: |-
+        -----BEGIN PGP MESSAGE-----
+
+        hQIMA7McDQbiwetaARAAlkL7NpA08AuQ3Ri8bBHW8/bxkisDNlg0hWAe+Z+niJHi
+        7jLnLzml6IoNKXWLB5Jyk9/AuzK+2vbsGCPU586wft9KTqMIwEEwQWfOnqdvveAj
+        1sTkqYnHq/Knso5kil9yp+SoPkbKENCF+iPO/bw5nVrsANlz3wjhKDglUxMup2eM
+        iB75bZJcRgoQoKGzEYdPjNisljrykQeJ6dXbH/A6Eo6Xmvc/DmaMO5pV5y66czaG
+        8S/9GClQyTQbOCmdEb/eQvG0PxhIlIyj3pwevkq3HAvV1SEhRvJQbw9R/wQD9tT1
+        DNzIT5mpE0rh5Vyj9GdgcWqAxabQHPF+UdpkXHvi0OUtlqCB53fp92PtAHsPU5/X
+        2e3TM4Jz2SVonRVJTHR/Zp7YZXGQQe72Pl35kre+wJw4rb7qxEqDo4cEYKxF4LKC
+        T1kwkXCulK7WxAWduPsuyu5dL6nfVynEx/oK03uRtHuUAgB4Xz3vIUTdQpaI8Jzo
+        staLkGmrYs+RLMVkNJABEpwykeOwtT3FeEjHQQU4/+4CY+uPPZnsa0roPWyw0a8j
+        /QGzNnEwQn5cWyyr4iMnb0X0JCe2G/g/7yfb7tP+YiW9xgQ0D/oxJBGvfNGIsYvb
+        WJuxgJul/3HZmT0DPC/bQBVSmqiZtIIDtSh13aqSkwVFyn6fds6CzZXVPbLxgVrS
+        XAGKkyv3bq9autx3AxW73IFswIm0yKTRQ3WNYtvyRwQmq1+foEYpwCkjRVVTMKyI
+        jQbMhLaVDnxcpwHGvZ9UX89PsA+LDWn+z7TMgFXL0gr99YX2e18h7Bmcvw6t
+        =H4XK
+        -----END PGP MESSAGE-----
+      fp: B31C0D06E2C1EB5A!
+  version: 3.13.2

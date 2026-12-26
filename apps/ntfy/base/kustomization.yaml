@@ -4,3 +4,8 @@ resources:
   - namespace.yaml
   - service.yaml
   - deployment.yaml
+configMapGenerator:
+  - name: ntfy-templates
+    namespace: ntfy
+    files:
+      - templates/flux.yml

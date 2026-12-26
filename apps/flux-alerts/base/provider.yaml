@@ -1,0 +1,14 @@
+---
+# Posts Flux events to ntfy, formatted by the "flux" template on the
+# ntfy server (apps/ntfy/base/templates/flux.yml). The Authorization
+# header with the k8s user's token comes from the ntfy-flux Secret.
+apiVersion: notification.toolkit.fluxcd.io/v1beta3
+kind: Provider
+metadata:
+  name: ntfy
+  namespace: flux-system
+spec:
+  type: generic
+  address: https://notifications.cloud.blacksd.dev/k8s-flux?template=flux
+  secretRef:
+    name: ntfy-flux

@@ -14,7 +14,7 @@ auth-default-access: "deny-all"
 auth-access:
   - "haos:haos-*:wo"
   - "nas:nas-*:wo"
-  - "understairs:k8s-*:wo"
+  - "k8s:k8s-*:wo"
   - "marco:*:ro"
 enable-login: true
 require-login: true

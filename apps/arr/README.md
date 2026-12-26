@@ -100,18 +100,18 @@ For each service, set the root folder (e.g., `/media/grownups/tv`) and quality p
 
 ### 9. Notifications → ntfy
 
-Every app publishes to topic `k8s-arr` on `https://notifications.cloud.blacksd.dev` with the `understairs` ntfy token, which can only write to `k8s-*` topics. The token is provisioned in `apps/ntfy/overlays/freeloader/secrets.sops.yaml`; read it with:
+Every app publishes to topic `k8s-arr` on `https://notifications.cloud.blacksd.dev` with the `k8s` ntfy user's token labelled `understairs`, which can only write to `k8s-*` topics. The token is provisioned in `apps/ntfy/overlays/freeloader/secrets.sops.yaml`; read it with:
 
 ```bash
 kubectl --context=freeloader.bat-corn.ts.net -n ntfy get secret ntfy-secrets \
-  -o jsonpath='{.data.NTFY_AUTH_TOKENS}' | base64 -d | tr ',' '\n' | awk -F: '$1=="understairs"{print $2}'
+  -o jsonpath='{.data.NTFY_AUTH_TOKENS}' | base64 -d | tr ',' '\n' | awk -F: '$1=="k8s" && $3=="understairs"{print $2}'
 ```
 
 - **Sonarr / Radarr / Prowlarr:** Settings → Connect → Add → ntfy: Server URL `https://notifications.cloud.blacksd.dev`, Access Token, Topics `k8s-arr`, Tags the app name, Click URL the app's own URL. Events in OPERATIONS.md.
 - **Bazarr:** Settings → Notifications → ntfy, URL `ntfys://<token>@notifications.cloud.blacksd.dev/k8s-arr?tags=bazarr` (Apprise).
 - **Seerr:** Settings → Notifications → ntfy: URL `https://notifications.cloud.blacksd.dev`, topic `k8s-arr`, token authentication.
 
-Rotating the `understairs` token means updating all five.
+Rotating that token means updating all five.
 
 ## Auth phase-2 (Authentik) — not yet implemented
 
