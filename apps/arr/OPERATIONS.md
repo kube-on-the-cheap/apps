@@ -68,7 +68,7 @@ Only the package binaries and config live on the NVMe; every download lands on V
 
 ### ntfy notifications
 
-All apps publish to topic `k8s-arr` with the `understairs` token (setup in README step 9).
+All apps publish to topic `k8s-arr` with the `k8s` user's `understairs`-labelled token (setup in README step 9).
 
 ```
 Sonarr   = On Import Complete, On Upgrade, On Health Issue (errors only), On Health Restored,

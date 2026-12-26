@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - arr.yaml
   - bookorbit.yaml
+  - flux-alerts.yaml
   - homarr.yaml
   - linkwarden.yaml
   - netbox.yaml

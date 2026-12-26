@@ -1,0 +1,10 @@
+# Formats Flux notification-controller events (generic provider payload).
+# Publish with ?template=flux. The Alert sets metadata.cluster.
+title: |
+  {{- .metadata.cluster }}: {{ .involvedObject.kind }} {{ .involvedObject.namespace }}/{{ .involvedObject.name }}
+message: |
+  {{- .reason }}: {{ .message }}
+  {{- range $k, $v := .metadata }}{{ if ne $k "cluster" }}
+  {{ regexReplaceAll "^.*/" $k "" }}: {{ $v }}{{ end }}{{ end }}
+priority: |
+  {{- if eq .severity "error" }}4{{ else }}3{{ end }}

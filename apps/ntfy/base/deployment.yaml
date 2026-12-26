@@ -43,9 +43,14 @@ spec:
             # cannot bind.
             - name: NTFY_LISTEN_HTTP
               value: ":8080"
+            - name: NTFY_TEMPLATE_DIR
+              value: "/etc/ntfy-templates"
           volumeMounts:
             - name: config
               mountPath: /etc/ntfy
+              readOnly: true
+            - name: templates
+              mountPath: /etc/ntfy-templates
               readOnly: true
           securityContext:
             allowPrivilegeEscalation: false
@@ -84,3 +89,6 @@ spec:
         - name: config
           configMap:
             name: ntfy-config
+        - name: templates
+          configMap:
+            name: ntfy-templates
