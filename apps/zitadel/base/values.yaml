@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/zitadel/zitadel
-  tag: v4.20.5
+  tag: v4.23.2
 
 zitadel:
   # Masterkey is provided via ExternalSecret
@@ -61,7 +61,7 @@ login:
   enabled: true
   image:
     repository: ghcr.io/zitadel/zitadel-login
-    tag: v4.20.5
+    tag: v4.23.2
   ingress:
     enabled: false
   # Chart 10.x authenticates the login client via X.509 and sets

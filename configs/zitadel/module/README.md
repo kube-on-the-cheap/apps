@@ -5,7 +5,8 @@ Terraform module for managing the self-hosted Zitadel instance at
 
 ## What this manages
 
-The instance default login policy and Google IdP, human users (from
+The instance default login policy, default domain policy, restrictions
+(no public organization registration) and Google IdP, human users (from
 `users.sops.yaml`), the `Homelab` project with its roles and per-user
 grants, the `setGroupsClaim` token action, and per-app OIDC clients
 (e.g. `bookorbit.tf`). The default organization is discovered via
@@ -142,10 +143,12 @@ No modules.
 | [zitadel_action.set_groups_claim](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/action) | resource |
 | [zitadel_application_oidc.bookorbit](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/application_oidc) | resource |
 | [zitadel_application_oidc.netbox](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/application_oidc) | resource |
+| [zitadel_default_domain_policy.default](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/default_domain_policy) | resource |
 | [zitadel_default_login_policy.default](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/default_login_policy) | resource |
 | [zitadel_human_user.users](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/human_user) | resource |
 | [zitadel_idp_google.google](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/idp_google) | resource |
 | [zitadel_instance_member.owners](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/instance_member) | resource |
+| [zitadel_instance_restrictions.default](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/instance_restrictions) | resource |
 | [zitadel_project.homelab](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/project) | resource |
 | [zitadel_project_role.admins](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/project_role) | resource |
 | [zitadel_project_role.grownups](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/project_role) | resource |
