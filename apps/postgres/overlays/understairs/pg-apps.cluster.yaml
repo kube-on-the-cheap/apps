@@ -1,0 +1,90 @@
+---
+# Everything else. A restart here briefly takes down all of these apps.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg-apps
+  namespace: databases
+spec:
+  instances: 1
+
+  # The "standard" image includes pgvector, which BookOrbit needs.
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.12-standard-bookworm
+
+  storage:
+    storageClass: openebs-lvm
+    size: 10Gi
+
+  resources:
+    requests:
+      memory: 512Mi
+      cpu: 100m
+    limits:
+      memory: 1Gi
+      cpu: 1
+
+  managed:
+    roles:
+      # Read-only role for the nightly pg_dump. bypassrls: pg_dump fails on
+      # tables with row-level security otherwise.
+      - name: backup
+        ensure: present
+        login: true
+        bypassrls: true
+        connectionLimit: 3
+        inRoles:
+          - pg_read_all_data
+        passwordSecret:
+          name: role-backup
+      - name: bookorbit
+        ensure: present
+        login: true
+        connectionLimit: 25
+        passwordSecret:
+          name: role-bookorbit
+      - name: jellystat
+        ensure: present
+        login: true
+        connectionLimit: 25
+        passwordSecret:
+          name: role-jellystat
+      - name: linkwarden
+        ensure: present
+        login: true
+        connectionLimit: 25
+        passwordSecret:
+          name: role-linkwarden
+      - name: open_webui
+        ensure: present
+        login: true
+        connectionLimit: 25
+        passwordSecret:
+          name: role-open-webui
+      - name: reactive_resume
+        ensure: present
+        login: true
+        connectionLimit: 25
+        passwordSecret:
+          name: role-reactive-resume
+      - name: readeck
+        ensure: present
+        login: true
+        connectionLimit: 25
+        passwordSecret:
+          name: role-readeck
+
+  postgresql:
+    parameters:
+      max_connections: "200"
+      shared_buffers: 256MB
+      max_worker_processes: "4"
+      max_parallel_workers: "2"
+      max_replication_slots: "8"
+      max_slot_wal_keep_size: "512MB"
+    # Each role reaches only the database that has its own name.
+    pg_hba:
+      - host sameuser all all scram-sha-256
+      - host all backup all scram-sha-256
+      - host all all all reject
+
+  priorityClassName: system-cluster-critical
