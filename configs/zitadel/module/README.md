@@ -6,7 +6,8 @@ Terraform module for managing the self-hosted Zitadel instance at
 ## What this manages
 
 The instance default login policy, default domain policy, restrictions
-(no public organization registration) and Google IdP, human users (from
+(no public organization registration), login page branding (colors, and
+the logo, icon and font in `branding/`) and Google IdP, human users (from
 `users.sops.yaml`), the `Homelab` project with its roles and per-user
 grants, the `setGroupsClaim` token action, and per-app OIDC clients
 (e.g. `bookorbit.tf`). The default organization is discovered via
@@ -144,6 +145,7 @@ No modules.
 | [zitadel_application_oidc.bookorbit](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/application_oidc) | resource |
 | [zitadel_application_oidc.netbox](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/application_oidc) | resource |
 | [zitadel_default_domain_policy.default](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/default_domain_policy) | resource |
+| [zitadel_default_label_policy.default](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/default_label_policy) | resource |
 | [zitadel_default_login_policy.default](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/default_login_policy) | resource |
 | [zitadel_human_user.users](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/human_user) | resource |
 | [zitadel_idp_google.google](https://registry.terraform.io/providers/zitadel/zitadel/latest/docs/resources/idp_google) | resource |

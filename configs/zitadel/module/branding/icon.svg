@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="10 86 112 112" role="img" aria-label="A grey kitten"><g stroke-linecap="round" stroke-linejoin="round"><path d="M100 171Q119 172 113 150" fill="none" stroke="#4b4548" stroke-width="17"/><path d="M100 171Q119 172 113 150" fill="none" stroke="#c3bdc2" stroke-width="11"/>
+<path d="M22 178C8 158 14 133 31 124L33 105Q34 102 37 104L50 115Q61 112 72 115L85 104Q88 102 89 105L91 124C108 133 114 158 100 178Q61 182 22 178Z" fill="#c3bdc2" stroke="#4b4548" stroke-width="3.500"/>
+<path d="M54 116v9M61 115v12M68 116v9" stroke="#8b8389" stroke-width="5" fill="none"/>
+<circle cx="42" cy="140" r="4" fill="#2f2a2d"/><circle cx="80" cy="140" r="4" fill="#2f2a2d"/>
+<ellipse cx="33" cy="149" rx="5.500" ry="3.500" fill="#ffa3b1"/><ellipse cx="89" cy="149" rx="5.500" ry="3.500" fill="#ffa3b1"/>
+<path d="M53 145q4 6 8 0q4 6 8 0" stroke="#2f2a2d" stroke-width="3" fill="none"/>
+<path d="M42 178q0-8 7-8t7 8M66 178q0-8 7-8t7 8" stroke="#4b4548" stroke-width="3" fill="#dcd7db"/></g></svg>
