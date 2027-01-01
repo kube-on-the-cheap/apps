@@ -12,7 +12,7 @@ spec:
       # missing one as root, and the app could not write to it.
       initContainers:
         - name: library-dirs
-          image: ghcr.io/bookorbit/bookorbit:3.12.0
+          image: ghcr.io/bookorbit/bookorbit:3.14.0
           imagePullPolicy: IfNotPresent
           command:
             - sh
