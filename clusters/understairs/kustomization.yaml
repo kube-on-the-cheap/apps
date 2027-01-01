@@ -11,5 +11,4 @@ resources:
   - open-webui.yaml
   - reactive-resume.yaml
   - readeck.yaml
-  - sparkyfitness.yaml
   - vaultwarden.yaml
