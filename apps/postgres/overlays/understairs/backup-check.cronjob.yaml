@@ -1,0 +1,91 @@
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: postgres-backup-check
+  namespace: databases
+spec:
+  schedule: "30 5 * * *"
+  timeZone: Europe/Rome
+  suspend: true
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 300
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          # Same identity as every other pod that writes to the NAS. No fsGroup:
+          # csi-driver-nfs would make kubelet chgrp the whole export.
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1027
+            runAsGroup: 100
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: check
+              image: docker.io/rclone/rclone:1.76.1
+              command: ["sh", "/scripts/check.sh"]
+              env:
+                - name: MAX_AGE
+                  value: 6h
+                - name: NTFY_URL
+                  value: https://notifications.cloud.blacksd.dev/k8s-backup
+                - name: NTFY_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-backup-credentials
+                      key: ntfy_token
+                - name: OFFSITE
+                  value: oci:understairs-postgres
+                - name: RCLONE_CONFIG
+                  value: /tmp/rclone.conf
+                - name: RCLONE_CONFIG_OCI_TYPE
+                  value: s3
+                - name: RCLONE_CONFIG_OCI_PROVIDER
+                  value: Other
+                - name: RCLONE_CONFIG_OCI_REGION
+                  value: eu-frankfurt-1
+                - name: RCLONE_CONFIG_OCI_ENDPOINT
+                  value: https://froaw0vigiem.compat.objectstorage.eu-frankfurt-1.oraclecloud.com
+                - name: RCLONE_CONFIG_OCI_NO_CHECK_BUCKET
+                  value: "true"
+                - name: RCLONE_CONFIG_OCI_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-backup-credentials
+                      key: aws_access_key_id
+                - name: RCLONE_CONFIG_OCI_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-backup-credentials
+                      key: aws_secret_access_key
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+                - name: scripts
+                  mountPath: /scripts
+          volumes:
+            - name: tmp
+              emptyDir: {}
+            - name: scripts
+              configMap:
+                name: postgres-backup-scripts

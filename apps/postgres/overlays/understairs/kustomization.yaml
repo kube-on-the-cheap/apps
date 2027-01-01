@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - password-generator.yaml
+  - backup-role.externalsecret.yaml
+  - pg-critical.cluster.yaml
+  - pg-apps.cluster.yaml
+  - databases/bookorbit.yaml
+  - databases/jellystat.yaml
+  - databases/linkwarden.yaml
+  - databases/netbox.yaml
+  - databases/open-webui.yaml
+  - databases/reactive-resume.yaml
+  - databases/readeck.yaml
+  - databases/vaultwarden.yaml
+  - pv-backups.yaml
+  - pvc-backups.yaml
+  - backup.cronjob.yaml
+  - backup-check.cronjob.yaml
+configMapGenerator:
+  - name: postgres-backup-scripts
+    namespace: databases
+    files:
+      - scripts/dump.sh
+      - scripts/upload.sh
+      - scripts/check.sh

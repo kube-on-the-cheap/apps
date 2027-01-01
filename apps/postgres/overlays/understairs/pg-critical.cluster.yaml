@@ -1,0 +1,66 @@
+---
+# Data that is hard or impossible to recreate. Upgraded by hand only.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg-critical
+  namespace: databases
+spec:
+  instances: 1
+
+  # The "standard" image includes pgvector, which BookOrbit needs.
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.12-standard-bookworm
+
+  storage:
+    storageClass: openebs-lvm
+    size: 5Gi
+
+  resources:
+    requests:
+      memory: 256Mi
+      cpu: 100m
+    limits:
+      memory: 512Mi
+      cpu: 500m
+
+  managed:
+    roles:
+      # Read-only role for the nightly pg_dump. bypassrls: pg_dump fails on
+      # tables with row-level security otherwise.
+      - name: backup
+        ensure: present
+        login: true
+        bypassrls: true
+        connectionLimit: 3
+        inRoles:
+          - pg_read_all_data
+        passwordSecret:
+          name: role-backup
+      - name: vaultwarden
+        ensure: present
+        login: true
+        connectionLimit: 25
+        passwordSecret:
+          name: role-vaultwarden
+      - name: netbox
+        ensure: present
+        login: true
+        connectionLimit: 25
+        passwordSecret:
+          name: role-netbox
+
+  postgresql:
+    parameters:
+      max_connections: "100"
+      shared_buffers: 128MB
+      max_worker_processes: "4"
+      max_parallel_workers: "2"
+      max_replication_slots: "8"
+      max_slot_wal_keep_size: "512MB"
+    # Each role reaches only the database that has its own name.
+    pg_hba:
+      - host sameuser all all scram-sha-256
+      - host all backup all scram-sha-256
+      - host all all all reject
+
+  priorityClassName: system-cluster-critical

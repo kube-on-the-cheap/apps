@@ -1,0 +1,144 @@
+---
+# Nightly pg_dump of every database, to the NAS and then to OCI. Runs at night
+# only: no retries, and a missed start is skipped after an hour, so the home
+# uplink is never used during the day.
+#
+# Suspended until the bucket, its credentials and the NFS export exist. See
+# apps/postgres/README.md.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: postgres-backup
+  namespace: databases
+spec:
+  schedule: "0 3 * * *"
+  timeZone: Europe/Rome
+  suspend: true
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 3600
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          # Same identity as every other pod that writes to the NAS. No fsGroup:
+          # csi-driver-nfs would make kubelet chgrp the whole export.
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1027
+            runAsGroup: 100
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - name: dump
+              # Keep on the same major version as the clusters, or newer.
+              image: ghcr.io/cloudnative-pg/postgresql:17.12-standard-bookworm
+              command: ["bash", "/scripts/dump.sh"]
+              env:
+                - name: CLUSTERS
+                  value: pg-critical pg-apps
+                - name: HOST_SUFFIX
+                  value: -rw
+                - name: WORK_DIR
+                  value: /work
+                - name: PGUSER
+                  value: backup
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: role-backup
+                      key: password
+                - name: PGCONNECT_TIMEOUT
+                  value: "15"
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              volumeMounts:
+                - name: work
+                  mountPath: /work
+                - name: scripts
+                  mountPath: /scripts
+          containers:
+            - name: upload
+              image: docker.io/rclone/rclone:1.76.1
+              command: ["sh", "/scripts/upload.sh"]
+              env:
+                - name: WORK_DIR
+                  value: /work
+                - name: NAS_DIR
+                  value: /nas
+                - name: BWLIMIT
+                  value: 250k
+                - name: RETENTION
+                  value: pg-critical:30d pg-apps:7d
+                - name: OFFSITE
+                  value: oci:understairs-postgres
+                - name: RCLONE_CONFIG
+                  value: /tmp/rclone.conf
+                - name: RCLONE_CONFIG_OCI_TYPE
+                  value: s3
+                - name: RCLONE_CONFIG_OCI_PROVIDER
+                  value: Other
+                - name: RCLONE_CONFIG_OCI_REGION
+                  value: eu-frankfurt-1
+                - name: RCLONE_CONFIG_OCI_ENDPOINT
+                  value: https://froaw0vigiem.compat.objectstorage.eu-frankfurt-1.oraclecloud.com
+                - name: RCLONE_CONFIG_OCI_NO_CHECK_BUCKET
+                  value: "true"
+                - name: RCLONE_CONFIG_OCI_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-backup-credentials
+                      key: aws_access_key_id
+                - name: RCLONE_CONFIG_OCI_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-backup-credentials
+                      key: aws_secret_access_key
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              volumeMounts:
+                - name: work
+                  mountPath: /work
+                - name: nas
+                  mountPath: /nas
+                - name: tmp
+                  mountPath: /tmp
+                - name: scripts
+                  mountPath: /scripts
+          volumes:
+            - name: work
+              emptyDir:
+                sizeLimit: 2Gi
+            - name: tmp
+              emptyDir: {}
+            - name: nas
+              persistentVolumeClaim:
+                claimName: postgres-backups
+            - name: scripts
+              configMap:
+                name: postgres-backup-scripts

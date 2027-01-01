@@ -9,6 +9,7 @@ resources:
   - linkwarden.yaml
   - netbox.yaml
   - open-webui.yaml
+  - postgres.yaml
   - reactive-resume.yaml
   - readeck.yaml
   - vaultwarden.yaml
