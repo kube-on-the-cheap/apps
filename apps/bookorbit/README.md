@@ -52,16 +52,19 @@ mounts this tree must use that group.
 
 ## Grownups and kids
 
-BookOrbit separates them by **library access**, set per account. OIDC group
-mappings only grant permissions, never library access, so the split is:
+BookOrbit separates them by **library access**, set per account:
 
 - Admin → Users → **Default library access**: Kids Books and Kids Audiobooks
-  only. Every new account, including OIDC auto-provisioned ones, starts there.
-- Grant Books and Audiobooks to each grownup account by hand.
+  only. Every new account, including OIDC auto-provisioned ones, starts there
+  as Viewer.
+- Settings → OIDC → group mapping `grownups` → **Upload books**. BookOrbit
+  applies it at each OIDC login.
+- Grant each grownup account **Editor** on all four libraries by hand, once.
+  OIDC group mappings never grant library access, and since 3.14 uploading
+  needs Editor on the library as well as the permission.
 
-The `grownups` / `kids` Zitadel roles still arrive in the `groups` claim and can
-be mapped to permissions (for example, upload or metadata editing for
-`grownups`).
+Removing someone from `grownups` drops the upload permission at their next OIDC
+login, but not their library access: remove that by hand too.
 
 ## OIDC (Zitadel)
 
